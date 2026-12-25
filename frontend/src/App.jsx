@@ -9,6 +9,7 @@ import {
 import {
   createProjectInApi,
   createTaskInApi,
+  createUserInApi,
   deleteProjectInApi,
   deleteTaskInApi,
   fetchWorkspaceData,
@@ -105,6 +106,30 @@ export default function App() {
         ...prev.tasks,
       ],
     }));
+  };
+
+  const handleAddUser = async (payload) => {
+    if (currentUser?.role !== 'ADMIN') {
+      throw new Error('Only an Admin can add new team members.');
+    }
+    const cleanEmail = payload.email.trim().toLowerCase();
+    if (users.some((u) => u.email.toLowerCase() === cleanEmail)) {
+      throw new Error(`A member with email '${cleanEmail}' already exists.`);
+    }
+    if (apiConnected) {
+      const created = await createUserInApi(payload, currentUser.role);
+      setUsers((prev) => [...prev, created]);
+      return created;
+    }
+    const localUser = {
+      id: Date.now(),
+      fullName: payload.fullName.trim(),
+      email: cleanEmail,
+      role: payload.role || 'EMPLOYEE',
+      team: payload.team?.trim() || 'Engineering',
+    };
+    setUsers((prev) => [...prev, localUser]);
+    return localUser;
   };
 
   const handleChangeUserRole = async (userId, nextRole) => {
@@ -219,6 +244,7 @@ export default function App() {
       onCreateTask={handleCreateTask}
       onUpdateTaskStatus={handleUpdateTaskStatus}
       onDeleteTask={handleDeleteTask}
+      onAddUser={handleAddUser}
       onChangeUserRole={handleChangeUserRole}
       onRemoveUser={handleRemoveUser}
       onCreateProject={handleCreateProject}

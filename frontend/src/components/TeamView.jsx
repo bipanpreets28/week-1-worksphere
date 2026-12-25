@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, ShieldCheck, UserMinus } from 'lucide-react';
+import { Lock, ShieldCheck, UserMinus, UserPlus } from 'lucide-react';
 
 const ROLE_STYLES = {
   ADMIN: 'bg-slate-900 text-white',
@@ -10,12 +10,53 @@ const ROLE_STYLES = {
 export default function TeamView({
   users,
   currentUser,
+  onAddUser,
   onChangeUserRole,
   onRemoveUser,
 }) {
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [team, setTeam] = useState('Engineering');
+  const [role, setRole] = useState('EMPLOYEE');
+  const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
+
   const isAdmin = currentUser.role === 'ADMIN';
+
+  const handleAddSubmit = async (e) => {
+    e.preventDefault();
+    if (!fullName.trim()) {
+      setError('Full name is required.');
+      return;
+    }
+    if (!email.trim() || !email.includes('@')) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    setError('');
+    setFeedback('');
+    setSubmitting(true);
+    try {
+      const created = await onAddUser({
+        fullName: fullName.trim(),
+        email: email.trim(),
+        team: team.trim() || 'Engineering',
+        role,
+      });
+      setFeedback(`Added ${created.fullName} (${created.role}) to the workspace.`);
+      setFullName('');
+      setEmail('');
+      setTeam('Engineering');
+      setRole('EMPLOYEE');
+      setShowAddForm(false);
+    } catch (err) {
+      setError(err.message || 'Could not add team member.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const handleRoleSelect = async (user, nextRole) => {
     if (!isAdmin || user.role === nextRole) return;
@@ -51,17 +92,30 @@ export default function TeamView({
           </p>
         </div>
 
-        <div
-          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border ${
-            isAdmin
-              ? 'bg-teal-50 text-teal-800 border-teal-200'
-              : 'bg-slate-100 text-slate-600 border-slate-200'
-          }`}
-        >
-          {isAdmin ? <ShieldCheck className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
-          {isAdmin
-            ? 'Admin Access: Change roles or remove members'
-            : 'Read-Only: Only Admin can change roles or remove members'}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div
+            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border ${
+              isAdmin
+                ? 'bg-teal-50 text-teal-800 border-teal-200'
+                : 'bg-slate-100 text-slate-600 border-slate-200'
+            }`}
+          >
+            {isAdmin ? <ShieldCheck className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+            {isAdmin
+              ? 'Admin Access: Add, change roles & remove'
+              : 'Read-Only: Only Admin can manage members'}
+          </div>
+
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => setShowAddForm((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold transition-colors"
+            >
+              <UserPlus className="w-4 h-4" />
+              Add Member
+            </button>
+          )}
         </div>
       </div>
 
@@ -74,6 +128,63 @@ export default function TeamView({
         <div className="rounded-lg bg-teal-50 border border-teal-200 px-4 py-2.5 text-sm text-teal-800">
           {feedback}
         </div>
+      )}
+
+      {isAdmin && showAddForm && (
+        <form
+          onSubmit={handleAddSubmit}
+          className="bg-white rounded-xl border border-teal-200 p-4 sm:p-5 space-y-3 shadow-sm"
+        >
+          <h3 className="text-sm font-bold text-slate-900">Add New Team Member</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input
+              type="text"
+              placeholder="Full name *"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+            />
+            <input
+              type="email"
+              placeholder="Work email *"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+            />
+            <input
+              type="text"
+              placeholder="Team (e.g. Frontend)"
+              value={team}
+              onChange={(e) => setTeam(e.target.value)}
+              className="px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+            />
+            <select
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+              className="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+            >
+              <option value="EMPLOYEE">EMPLOYEE</option>
+              <option value="MANAGER">MANAGER</option>
+              <option value="ADMIN">ADMIN</option>
+            </select>
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowAddForm(false)}
+              className="px-3.5 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-xs sm:text-sm font-semibold"
+            >
+              {submitting ? 'Adding...' : 'Save Member'}
+            </button>
+          </div>
+        </form>
       )}
 
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">

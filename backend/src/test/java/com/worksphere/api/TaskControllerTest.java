@@ -96,6 +96,29 @@ class TaskControllerTest {
         mockMvc.perform(delete("/api/users/5")
                         .header("X-User-Role", "ADMIN"))
                 .andExpect(status().isOk());
+
+        String newMemberPayload = """
+                {
+                  "fullName": "Neha Joshi",
+                  "email": "neha@worksphere.io",
+                  "role": "EMPLOYEE",
+                  "team": "Design"
+                }
+                """;
+
+        mockMvc.perform(post("/api/users")
+                        .header("X-User-Role", "MANAGER")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(newMemberPayload))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/users")
+                        .header("X-User-Role", "ADMIN")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(newMemberPayload))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.email").value("neha@worksphere.io"))
+                .andExpect(jsonPath("$.role").value("EMPLOYEE"));
     }
 
     @Test

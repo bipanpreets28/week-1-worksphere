@@ -1,5 +1,6 @@
 package com.worksphere.api.controller;
 
+import com.worksphere.api.dto.CreateUserRequest;
 import com.worksphere.api.dto.UpdateUserRoleRequest;
 import com.worksphere.api.model.User;
 import com.worksphere.api.service.UserService;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * REST endpoints for listing users and managing role assignments.
+ * REST endpoints for listing, adding, removing, and managing user roles.
  */
 @RestController
 @RequestMapping("/api/users")
@@ -36,6 +38,19 @@ public class UserController {
     @GetMapping
     public ResponseEntity<List<User>> getUsers() {
         return ResponseEntity.ok(userService.getAllUsers());
+    }
+
+    @PostMapping
+    public ResponseEntity<?> addUser(
+            @RequestHeader(value = "X-User-Role", required = false) String requesterRole,
+            @Valid @RequestBody CreateUserRequest request
+    ) {
+        if (requesterRole == null || !"ADMIN".equalsIgnoreCase(requesterRole.trim())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("status", 403, "error", "Forbidden", "message", "Only an Admin can add new team members."));
+        }
+        User created = userService.createUser(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PatchMapping("/{id}/role")

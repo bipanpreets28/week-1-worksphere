@@ -1,5 +1,6 @@
 package com.worksphere.api.service;
 
+import com.worksphere.api.dto.CreateUserRequest;
 import com.worksphere.api.model.User;
 import com.worksphere.api.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,28 @@ public class UserService {
 
     public List<User> getAllUsers() {
         return userRepository.findAllByOrderByIdAsc();
+    }
+
+    public User createUser(CreateUserRequest request) {
+        String normalizedEmail = request.getEmail().trim().toLowerCase();
+        if (userRepository.findByEmailIgnoreCase(normalizedEmail).isPresent()) {
+            throw new IllegalArgumentException("A member with email '" + normalizedEmail + "' already exists.");
+        }
+
+        String rawRole = request.getRole();
+        String normalizedRole = (rawRole == null || rawRole.isBlank())
+                ? "EMPLOYEE"
+                : rawRole.trim().toUpperCase();
+        if (!ALLOWED_ROLES.contains(normalizedRole)) {
+            throw new IllegalArgumentException("Invalid role '" + rawRole + "'. Allowed values: " + ALLOWED_ROLES);
+        }
+
+        String team = (request.getTeam() == null || request.getTeam().isBlank())
+                ? "Engineering"
+                : request.getTeam().trim();
+
+        User user = new User(null, request.getFullName().trim(), normalizedEmail, normalizedRole, team);
+        return userRepository.save(user);
     }
 
     public User updateUserRole(Long userId, String rawRole) {

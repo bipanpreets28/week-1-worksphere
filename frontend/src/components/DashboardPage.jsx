@@ -63,6 +63,7 @@ export default function DashboardPage({
   onCreateTask,
   onUpdateTaskStatus,
   onDeleteTask,
+  onAddUser,
   onChangeUserRole,
   onRemoveUser,
   onCreateProject,
@@ -468,6 +469,7 @@ export default function DashboardPage({
             <TeamView
               users={users}
               currentUser={currentUser}
+              onAddUser={onAddUser}
               onChangeUserRole={onChangeUserRole}
               onRemoveUser={onRemoveUser}
             />

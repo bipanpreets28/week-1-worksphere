@@ -51,6 +51,17 @@ export function deleteTaskInApi(taskId, requesterRole, requesterName) {
   }, 4000);
 }
 
+export function createUserInApi(userPayload, requesterRole) {
+  return requestWithTimeout(`${API_BASE_URL}/api/users`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-User-Role': requesterRole,
+    },
+    body: JSON.stringify(userPayload),
+  }, 4000);
+}
+
 export function updateUserRoleInApi(userId, newRole, requesterRole) {
   return requestWithTimeout(`${API_BASE_URL}/api/users/${userId}/role`, {
     method: 'PATCH',
