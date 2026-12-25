@@ -77,6 +77,12 @@ public class UserService {
         User target = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userId));
 
+        if ("ADMIN".equalsIgnoreCase(target.getRole())
+                && !"ADMIN".equals(normalizedRole)
+                && userRepository.countByRoleIgnoreCase("ADMIN") <= 1) {
+            throw new IllegalArgumentException("Cannot change the last Admin's role. Assign another Admin first.");
+        }
+
         target.setRole(normalizedRole);
         return userRepository.save(target);
     }
@@ -94,6 +100,9 @@ public class UserService {
     public void deleteUser(Long userId) {
         User target = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userId));
+        if ("ADMIN".equalsIgnoreCase(target.getRole()) && userRepository.countByRoleIgnoreCase("ADMIN") <= 1) {
+            throw new IllegalArgumentException("Cannot remove the last Admin.");
+        }
         userRepository.delete(target);
     }
 }

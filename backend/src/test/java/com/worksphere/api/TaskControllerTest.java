@@ -149,6 +149,25 @@ class TaskControllerTest {
                         .content("{\"email\":\"rohan@worksphere.io\",\"password\":\"Reset@999\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("rohan@worksphere.io"));
+
+        mockMvc.perform(patch("/api/users/1/role")
+                        .header("X-User-Role", "ADMIN")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"role\":\"MANAGER\"}"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(patch("/api/users/3/role")
+                        .header("X-User-Role", "ADMIN")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"role\":\"ADMIN\"}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(patch("/api/users/1/role")
+                        .header("X-User-Role", "ADMIN")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"role\":\"MANAGER\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("MANAGER"));
     }
 
     @Test

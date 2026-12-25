@@ -167,6 +167,11 @@ export default function App() {
     if (currentUser?.role !== 'ADMIN') {
       throw new Error('Only an Admin can change user roles.');
     }
+    const target = users.find((u) => u.id === userId);
+    const adminCount = users.filter((u) => u.role === 'ADMIN').length;
+    if (target?.role === 'ADMIN' && nextRole !== 'ADMIN' && adminCount <= 1) {
+      throw new Error('Cannot change the last Admin role. Make another member Admin first.');
+    }
     if (apiConnected) {
       const updated = await updateUserRoleInApi(userId, nextRole, currentUser.role);
       setUsers((prev) => prev.map((u) => (u.id === userId ? updated : u)));

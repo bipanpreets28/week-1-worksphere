@@ -28,6 +28,7 @@ export default function TeamView({
   const [error, setError] = useState('');
 
   const isAdmin = currentUser.role === 'ADMIN';
+  const adminCount = users.filter((u) => u.role === 'ADMIN').length;
 
   const handleAddSubmit = async (e) => {
     e.preventDefault();
@@ -240,6 +241,7 @@ export default function TeamView({
               {users.map((member) => {
                 const isSelf = member.id === currentUser.id;
                 const isResetting = resetUserId === member.id;
+                const isLastAdmin = member.role === 'ADMIN' && adminCount <= 1;
                 return (
                   <tr key={member.id} className="hover:bg-slate-50/70">
                     <td className="px-5 py-3.5 font-semibold text-slate-900">
@@ -261,16 +263,29 @@ export default function TeamView({
                     </td>
                     {isAdmin && (
                       <td className="px-5 py-3.5">
-                        <select
-                          aria-label={`Change role for ${member.fullName}`}
-                          value={member.role}
-                          onChange={(e) => handleRoleSelect(member, e.target.value)}
-                          className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"
-                        >
-                          <option value="ADMIN">ADMIN</option>
-                          <option value="MANAGER">MANAGER</option>
-                          <option value="EMPLOYEE">EMPLOYEE</option>
-                        </select>
+                        <div className="flex flex-col gap-1">
+                          <select
+                            aria-label={`Change role for ${member.fullName}`}
+                            value={member.role}
+                            disabled={isLastAdmin}
+                            title={
+                              isLastAdmin
+                                ? 'Promote another member to Admin before changing this role'
+                                : 'Change role'
+                            }
+                            onChange={(e) => handleRoleSelect(member, e.target.value)}
+                            className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"
+                          >
+                            <option value="ADMIN">ADMIN</option>
+                            <option value="MANAGER">MANAGER</option>
+                            <option value="EMPLOYEE">EMPLOYEE</option>
+                          </select>
+                          {isLastAdmin && (
+                            <span className="text-[10px] text-slate-400">
+                              Need 1+ other Admin to change
+                            </span>
+                          )}
+                        </div>
                       </td>
                     )}
                     {isAdmin && (
