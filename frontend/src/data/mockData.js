@@ -4,6 +4,7 @@ export const NAV_ITEMS = [
   { id: 'team', label: 'Team' },
   { id: 'tasks', label: 'Tasks' },
   { id: 'reports', label: 'Reports' },
+  { id: 'history', label: 'History' },
 ];
 
 export const INITIAL_USERS = [

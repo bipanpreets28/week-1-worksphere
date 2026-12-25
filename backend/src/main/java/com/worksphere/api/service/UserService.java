@@ -48,4 +48,12 @@ public class UserService {
         target.setRole(normalizedRole);
         return target;
     }
+
+    public void deleteUser(Long userId) {
+        User target = users.stream()
+                .filter(u -> u.getId().equals(userId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userId));
+        users.remove(target);
+    }
 }

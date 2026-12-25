@@ -6,12 +6,14 @@ import {
   CheckSquare,
   Clock,
   FolderKanban,
+  History,
   Layers,
   LayoutDashboard,
   LogOut,
   Menu,
   RotateCcw,
   Search,
+  Trash2,
   Users,
   X,
 } from 'lucide-react';
@@ -20,6 +22,7 @@ import ProjectsView from './ProjectsView';
 import TeamView from './TeamView';
 import TasksView from './TasksView';
 import ReportsView from './ReportsView';
+import HistoryView from './HistoryView';
 
 const NAV_ICONS = {
   dashboard: LayoutDashboard,
@@ -27,6 +30,7 @@ const NAV_ICONS = {
   team: Users,
   tasks: CheckSquare,
   reports: BarChart3,
+  history: History,
 };
 
 const ROLE_BADGE_STYLES = {
@@ -53,17 +57,24 @@ export default function DashboardPage({
   users,
   projects,
   tasks,
+  history,
   apiConnected,
   onLogout,
   onCreateTask,
   onUpdateTaskStatus,
+  onDeleteTask,
   onChangeUserRole,
+  onRemoveUser,
   onCreateProject,
+  onUpdateProjectStatus,
+  onDeleteProject,
 }) {
   const [activeNav, setActiveNav] = useState('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyMyTasks, setOnlyMyTasks] = useState(currentUser.role === 'EMPLOYEE');
+
+  const canDeleteTasks = currentUser.role === 'ADMIN' || currentUser.role === 'MANAGER';
 
   const handleNavClick = (id) => {
     setActiveNav(id);
@@ -97,10 +108,10 @@ export default function DashboardPage({
 
   const roleSummary =
     currentUser.role === 'ADMIN'
-      ? 'Full organization visibility. Manage member roles in the Team tab.'
+      ? 'Full Admin access across tasks, projects, roles, team removal, and history.'
       : currentUser.role === 'MANAGER'
-      ? 'Assign tasks to a single member or everyone in the Tasks tab.'
-      : 'Update your assigned tasks to In Progress or Completed.';
+      ? 'Assign tasks, delete tasks or completed projects, and view history.'
+      : 'Update your assigned tasks to In Progress or Completed and view history.';
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row">
@@ -144,14 +155,22 @@ export default function DashboardPage({
                   key={item.id}
                   type="button"
                   onClick={() => handleNavClick(item.id)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                     isActive
                       ? 'bg-teal-600 text-white shadow-sm'
                       : 'text-slate-300 hover:bg-slate-800 hover:text-white'
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
-                  <span>{item.label}</span>
+                  <span className="flex items-center gap-3">
+                    <Icon className="w-4 h-4" />
+                    <span>{item.label}</span>
+                  </span>
+                  {item.id === 'history' &&
+                    (history.tasks.length > 0 || history.projects.length > 0) && (
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-700 text-slate-100">
+                        {history.tasks.length + history.projects.length}
+                      </span>
+                    )}
                 </button>
               );
             })}
@@ -252,7 +271,7 @@ export default function DashboardPage({
                   >
                     {onlyMyTasks ? 'Showing: My Tasks' : 'Showing: All Tasks'}
                   </button>
-                  {currentUser.role === 'MANAGER' && (
+                  {(currentUser.role === 'MANAGER' || currentUser.role === 'ADMIN') && (
                     <button
                       type="button"
                       onClick={() => setActiveNav('tasks')}
@@ -265,9 +284,9 @@ export default function DashboardPage({
                     <button
                       type="button"
                       onClick={() => setActiveNav('team')}
-                      className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold"
+                      className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold"
                     >
-                      Manage Roles
+                      Manage Team
                     </button>
                   )}
                 </div>
@@ -379,7 +398,7 @@ export default function DashboardPage({
                                   </span>
                                 </div>
 
-                                {/* Status Move Buttons */}
+                                {/* Status Move + Delete Buttons */}
                                 <div className="mt-2.5 flex flex-wrap gap-1.5">
                                   {task.status !== 'TO_DO' && (
                                     <button
@@ -411,6 +430,16 @@ export default function DashboardPage({
                                       Completed
                                     </button>
                                   )}
+                                  {canDeleteTasks && (
+                                    <button
+                                      type="button"
+                                      onClick={() => onDeleteTask(task.id)}
+                                      className="inline-flex items-center gap-1 px-2 py-1 rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold ml-auto"
+                                    >
+                                      <Trash2 className="w-3 h-3" />
+                                      Delete
+                                    </button>
+                                  )}
                                 </div>
                               </article>
                             ))
@@ -430,6 +459,8 @@ export default function DashboardPage({
               tasks={tasks}
               currentUser={currentUser}
               onCreateProject={onCreateProject}
+              onUpdateProjectStatus={onUpdateProjectStatus}
+              onDeleteProject={onDeleteProject}
             />
           )}
 
@@ -438,6 +469,7 @@ export default function DashboardPage({
               users={users}
               currentUser={currentUser}
               onChangeUserRole={onChangeUserRole}
+              onRemoveUser={onRemoveUser}
             />
           )}
 
@@ -449,12 +481,15 @@ export default function DashboardPage({
               currentUser={currentUser}
               onCreateTask={onCreateTask}
               onUpdateStatus={onUpdateTaskStatus}
+              onDeleteTask={onDeleteTask}
             />
           )}
 
           {activeNav === 'reports' && (
             <ReportsView tasks={tasks} users={users} projects={projects} />
           )}
+
+          {activeNav === 'history' && <HistoryView history={history} />}
         </main>
       </div>
     </div>

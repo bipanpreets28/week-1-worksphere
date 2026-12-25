@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, Clock, Plus, UserCheck } from 'lucide-react';
+import { CheckCircle2, Clock, Plus, Trash2, UserCheck } from 'lucide-react';
 
 const STATUS_LABELS = {
   TO_DO: 'To Do',
@@ -20,6 +20,7 @@ export default function TasksView({
   currentUser,
   onCreateTask,
   onUpdateStatus,
+  onDeleteTask,
 }) {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [title, setTitle] = useState('');
@@ -31,8 +32,10 @@ export default function TasksView({
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const isAdmin = currentUser.role === 'ADMIN';
   const isManager = currentUser.role === 'MANAGER';
   const isEmployee = currentUser.role === 'EMPLOYEE';
+  const canManageTasks = isAdmin || isManager;
   const employees = users.filter((u) => u.role === 'EMPLOYEE');
 
   const visibleTasks = useMemo(() => {
@@ -89,6 +92,17 @@ export default function TasksView({
     }
   };
 
+  const handleDelete = async (task) => {
+    setError('');
+    setFeedback('');
+    try {
+      await onDeleteTask(task.id);
+      setFeedback(`Deleted "${task.title}" and moved it to History.`);
+    } catch (err) {
+      setError(err.message || 'Could not delete task.');
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -97,11 +111,9 @@ export default function TasksView({
             {isEmployee ? 'My Assigned Tasks' : 'Task Management'}
           </h2>
           <p className="text-sm text-slate-500">
-            {isManager
-              ? 'Assign new tasks to a single person or everyone on the team.'
-              : isEmployee
-              ? 'View your assigned tasks and update progress to In Progress or Completed.'
-              : 'Monitor all organization tasks across projects and team members.'}
+            {canManageTasks
+              ? 'Assign new tasks to a single person or everyone, update status, or delete tasks to History.'
+              : 'View your assigned tasks and update progress to In Progress or Completed.'}
           </p>
         </div>
 
@@ -123,8 +135,8 @@ export default function TasksView({
         </div>
       </div>
 
-      {/* Manager Task Assignment Panel */}
-      {isManager && (
+      {/* Assign Task Form for Admin & Manager */}
+      {canManageTasks && (
         <form
           onSubmit={handleAssignSubmit}
           className="bg-white rounded-xl border border-teal-200 p-5 shadow-sm space-y-4"
@@ -225,7 +237,7 @@ export default function TasksView({
                 <th className="px-5 py-3.5 font-semibold">Assignee</th>
                 <th className="px-5 py-3.5 font-semibold">Priority</th>
                 <th className="px-5 py-3.5 font-semibold">Status</th>
-                <th className="px-5 py-3.5 font-semibold">Update Progress</th>
+                <th className="px-5 py-3.5 font-semibold">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -278,6 +290,16 @@ export default function TasksView({
                           >
                             <CheckCircle2 className="w-3 h-3" />
                             Completed
+                          </button>
+                        )}
+                        {canManageTasks && (
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(task)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            Delete
                           </button>
                         )}
                       </div>

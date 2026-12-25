@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FolderKanban, Plus, Users } from 'lucide-react';
+import { CheckCircle2, FolderKanban, Plus, Trash2, Users } from 'lucide-react';
 
 const STATUS_BADGE = {
   ACTIVE: 'bg-teal-50 text-teal-700 border-teal-200',
@@ -7,14 +7,24 @@ const STATUS_BADGE = {
   COMPLETED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
 };
 
-export default function ProjectsView({ projects, tasks, currentUser, onCreateProject }) {
+export default function ProjectsView({
+  projects,
+  tasks,
+  currentUser,
+  onCreateProject,
+  onUpdateProjectStatus,
+  onDeleteProject,
+}) {
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [team, setTeam] = useState('Engineering');
   const [error, setError] = useState('');
+  const [feedback, setFeedback] = useState('');
 
-  const canManageProjects = currentUser.role === 'ADMIN' || currentUser.role === 'MANAGER';
+  const isAdmin = currentUser.role === 'ADMIN';
+  const isManager = currentUser.role === 'MANAGER';
+  const canManageProjects = isAdmin || isManager;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -35,13 +45,28 @@ export default function ProjectsView({ projects, tasks, currentUser, onCreatePro
     setShowForm(false);
   };
 
+  const handleDelete = async (project) => {
+    setFeedback('');
+    setError('');
+    try {
+      await onDeleteProject(project.id);
+      setFeedback(`Deleted project "${project.name}" and saved it to History.`);
+    } catch (err) {
+      setError(err.message || 'Could not delete project.');
+    }
+  };
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-slate-900">Projects</h2>
           <p className="text-sm text-slate-500">
-            Track active enterprise projects, leads, and task completion progress.
+            {isAdmin
+              ? 'Full access: create, complete, or delete any project.'
+              : isManager
+              ? 'Create projects, mark them completed, and delete completed projects to History.'
+              : 'View active and completed enterprise projects.'}
           </p>
         </div>
         {canManageProjects && (
@@ -56,13 +81,23 @@ export default function ProjectsView({ projects, tasks, currentUser, onCreatePro
         )}
       </div>
 
+      {error && (
+        <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-2.5 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+      {feedback && (
+        <div className="rounded-lg bg-teal-50 border border-teal-200 px-4 py-2.5 text-sm text-teal-800">
+          {feedback}
+        </div>
+      )}
+
       {showForm && canManageProjects && (
         <form
           onSubmit={handleSubmit}
           className="bg-white rounded-xl border border-teal-200 p-4 sm:p-5 space-y-3 shadow-sm"
         >
           <h3 className="text-sm font-bold text-slate-900">Create New Project</h3>
-          {error && <p className="text-xs text-red-600">{error}</p>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
               type="text"
@@ -109,6 +144,9 @@ export default function ProjectsView({ projects, tasks, currentUser, onCreatePro
             ? 100
             : 0;
 
+          const canDeleteProject =
+            isAdmin || (isManager && project.status === 'COMPLETED');
+
           return (
             <div
               key={project.id}
@@ -136,7 +174,7 @@ export default function ProjectsView({ projects, tasks, currentUser, onCreatePro
                 <p className="text-sm text-slate-600 mt-3">{project.description}</p>
               </div>
 
-              <div className="space-y-2 pt-3 border-t border-slate-100">
+              <div className="space-y-3 pt-3 border-t border-slate-100">
                 <div className="flex items-center justify-between text-xs text-slate-500">
                   <span className="inline-flex items-center gap-1">
                     <Users className="w-3.5 h-3.5" />
@@ -152,6 +190,40 @@ export default function ProjectsView({ projects, tasks, currentUser, onCreatePro
                     style={{ width: `${pct}%` }}
                   />
                 </div>
+
+                {canManageProjects && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    {project.status !== 'COMPLETED' ? (
+                      <button
+                        type="button"
+                        onClick={() => onUpdateProjectStatus(project.id, 'COMPLETED')}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-semibold"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        Mark Completed
+                      </button>
+                    ) : (
+                      <span className="text-xs font-medium text-emerald-700">
+                        Ready to archive / delete
+                      </span>
+                    )}
+
+                    {canDeleteProject ? (
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(project)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Delete
+                      </button>
+                    ) : (
+                      <span className="text-[11px] text-slate-400">
+                        Complete project to delete
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           );

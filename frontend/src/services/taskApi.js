@@ -21,7 +21,8 @@ export function fetchWorkspaceData() {
     requestWithTimeout(`${API_BASE_URL}/api/tasks`),
     requestWithTimeout(`${API_BASE_URL}/api/users`),
     requestWithTimeout(`${API_BASE_URL}/api/projects`),
-  ]).then(([tasks, users, projects]) => ({ tasks, users, projects }));
+    requestWithTimeout(`${API_BASE_URL}/api/history`),
+  ]).then(([tasks, users, projects, history]) => ({ tasks, users, projects, history }));
 }
 
 export function createTaskInApi(taskPayload) {
@@ -40,6 +41,16 @@ export function updateTaskStatusInApi(taskId, status) {
   }, 4000);
 }
 
+export function deleteTaskInApi(taskId, requesterRole, requesterName) {
+  return requestWithTimeout(`${API_BASE_URL}/api/tasks/${taskId}`, {
+    method: 'DELETE',
+    headers: {
+      'X-User-Role': requesterRole,
+      'X-User-Name': requesterName,
+    },
+  }, 4000);
+}
+
 export function updateUserRoleInApi(userId, newRole, requesterRole) {
   return requestWithTimeout(`${API_BASE_URL}/api/users/${userId}/role`, {
     method: 'PATCH',
@@ -51,10 +62,40 @@ export function updateUserRoleInApi(userId, newRole, requesterRole) {
   }, 4000);
 }
 
+export function removeUserInApi(userId, requesterRole) {
+  return requestWithTimeout(`${API_BASE_URL}/api/users/${userId}`, {
+    method: 'DELETE',
+    headers: {
+      'X-User-Role': requesterRole,
+    },
+  }, 4000);
+}
+
 export function createProjectInApi(projectPayload) {
   return requestWithTimeout(`${API_BASE_URL}/api/projects`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(projectPayload),
+  }, 4000);
+}
+
+export function updateProjectStatusInApi(projectId, status, requesterRole) {
+  return requestWithTimeout(`${API_BASE_URL}/api/projects/${projectId}/status`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-User-Role': requesterRole,
+    },
+    body: JSON.stringify({ status }),
+  }, 4000);
+}
+
+export function deleteProjectInApi(projectId, requesterRole, requesterName) {
+  return requestWithTimeout(`${API_BASE_URL}/api/projects/${projectId}`, {
+    method: 'DELETE',
+    headers: {
+      'X-User-Role': requesterRole,
+      'X-User-Name': requesterName,
+    },
   }, 4000);
 }

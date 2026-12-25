@@ -9,7 +9,11 @@ import {
 import {
   createProjectInApi,
   createTaskInApi,
+  deleteProjectInApi,
+  deleteTaskInApi,
   fetchWorkspaceData,
+  removeUserInApi,
+  updateProjectStatusInApi,
   updateTaskStatusInApi,
   updateUserRoleInApi,
 } from './services/taskApi';
@@ -18,6 +22,7 @@ export default function App() {
   const [users, setUsers] = useState(INITIAL_USERS);
   const [projects, setProjects] = useState(INITIAL_PROJECTS);
   const [tasks, setTasks] = useState(INITIAL_TASKS);
+  const [history, setHistory] = useState({ tasks: [], projects: [] });
   const [apiConnected, setApiConnected] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
 
@@ -29,6 +34,7 @@ export default function App() {
         setTasks(data.tasks);
         setUsers(data.users);
         setProjects(data.projects);
+        setHistory(data.history || { tasks: [], projects: [] });
         setApiConnected(true);
       })
       .catch(() => {
@@ -72,6 +78,35 @@ export default function App() {
     );
   };
 
+  const handleDeleteTask = async (taskId) => {
+    if (currentUser?.role !== 'ADMIN' && currentUser?.role !== 'MANAGER') {
+      throw new Error('Employees cannot delete tasks.');
+    }
+    if (apiConnected) {
+      const record = await deleteTaskInApi(taskId, currentUser.role, currentUser.fullName);
+      setTasks((prev) => prev.filter((t) => t.id !== taskId));
+      setHistory((prev) => ({
+        ...prev,
+        tasks: [record, ...prev.tasks],
+      }));
+      return;
+    }
+    const target = tasks.find((t) => t.id === taskId);
+    if (!target) return;
+    setTasks((prev) => prev.filter((t) => t.id !== taskId));
+    setHistory((prev) => ({
+      ...prev,
+      tasks: [
+        {
+          ...target,
+          deletedBy: currentUser.fullName,
+          deletedAt: new Date().toISOString(),
+        },
+        ...prev.tasks,
+      ],
+    }));
+  };
+
   const handleChangeUserRole = async (userId, nextRole) => {
     if (currentUser?.role !== 'ADMIN') {
       throw new Error('Only an Admin can change user roles.');
@@ -92,6 +127,19 @@ export default function App() {
     }
   };
 
+  const handleRemoveUser = async (userId) => {
+    if (currentUser?.role !== 'ADMIN') {
+      throw new Error('Only an Admin can remove team members.');
+    }
+    if (currentUser.id === userId) {
+      throw new Error('You cannot remove the active logged-in Admin account.');
+    }
+    if (apiConnected) {
+      await removeUserInApi(userId, currentUser.role);
+    }
+    setUsers((prev) => prev.filter((u) => u.id !== userId));
+  };
+
   const handleCreateProject = async (payload) => {
     if (apiConnected) {
       const created = await createProjectInApi(payload);
@@ -106,6 +154,55 @@ export default function App() {
     return localProject;
   };
 
+  const handleUpdateProjectStatus = async (projectId, status) => {
+    if (currentUser?.role !== 'ADMIN' && currentUser?.role !== 'MANAGER') {
+      throw new Error('Only Admin or Manager can update project status.');
+    }
+    if (apiConnected) {
+      const updated = await updateProjectStatusInApi(projectId, status, currentUser.role);
+      setProjects((prev) => prev.map((p) => (p.id === projectId ? updated : p)));
+      return;
+    }
+    setProjects((prev) =>
+      prev.map((p) => (p.id === projectId ? { ...p, status } : p))
+    );
+  };
+
+  const handleDeleteProject = async (projectId) => {
+    if (currentUser?.role === 'EMPLOYEE') {
+      throw new Error('Employees cannot delete projects.');
+    }
+    const target = projects.find((p) => p.id === projectId);
+    if (!target) return;
+
+    if (currentUser?.role === 'MANAGER' && target.status !== 'COMPLETED') {
+      throw new Error('Managers can only delete completed projects.');
+    }
+
+    if (apiConnected) {
+      const record = await deleteProjectInApi(projectId, currentUser.role, currentUser.fullName);
+      setProjects((prev) => prev.filter((p) => p.id !== projectId));
+      setHistory((prev) => ({
+        ...prev,
+        projects: [record, ...prev.projects],
+      }));
+      return;
+    }
+
+    setProjects((prev) => prev.filter((p) => p.id !== projectId));
+    setHistory((prev) => ({
+      ...prev,
+      projects: [
+        {
+          ...target,
+          deletedBy: currentUser.fullName,
+          deletedAt: new Date().toISOString(),
+        },
+        ...prev.projects,
+      ],
+    }));
+  };
+
   if (!currentUser) {
     return <LoginPage users={users} onLogin={setCurrentUser} />;
   }
@@ -116,12 +213,17 @@ export default function App() {
       users={users}
       projects={projects}
       tasks={tasks}
+      history={history}
       apiConnected={apiConnected}
       onLogout={() => setCurrentUser(null)}
       onCreateTask={handleCreateTask}
       onUpdateTaskStatus={handleUpdateTaskStatus}
+      onDeleteTask={handleDeleteTask}
       onChangeUserRole={handleChangeUserRole}
+      onRemoveUser={handleRemoveUser}
       onCreateProject={handleCreateProject}
+      onUpdateProjectStatus={handleUpdateProjectStatus}
+      onDeleteProject={handleDeleteProject}
     />
   );
 }

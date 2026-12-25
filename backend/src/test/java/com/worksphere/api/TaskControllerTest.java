@@ -7,6 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -74,7 +75,7 @@ class TaskControllerTest {
     }
 
     @Test
-    void onlyAdminCanUpdateUserRole() throws Exception {
+    void onlyAdminCanUpdateUserRoleAndRemoveUsers() throws Exception {
         mockMvc.perform(patch("/api/users/3/role")
                         .header("X-User-Role", "MANAGER")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -87,5 +88,41 @@ class TaskControllerTest {
                         .content("{\"role\":\"MANAGER\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.role").value("MANAGER"));
+
+        mockMvc.perform(delete("/api/users/5")
+                        .header("X-User-Role", "MANAGER"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(delete("/api/users/5")
+                        .header("X-User-Role", "ADMIN"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void deleteTaskAndCompletedProjectRecordInHistory() throws Exception {
+        mockMvc.perform(delete("/api/tasks/2")
+                        .header("X-User-Role", "EMPLOYEE"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(delete("/api/tasks/2")
+                        .header("X-User-Role", "MANAGER")
+                        .header("X-User-Name", "Priya Sharma"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.deletedBy").value("Priya Sharma"));
+
+        mockMvc.perform(delete("/api/projects/1")
+                        .header("X-User-Role", "MANAGER"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(delete("/api/projects/4")
+                        .header("X-User-Role", "MANAGER")
+                        .header("X-User-Name", "Priya Sharma"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Database Architecture"));
+
+        mockMvc.perform(get("/api/history"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tasks[0].id").value(2))
+                .andExpect(jsonPath("$.projects[0].id").value(4));
     }
 }

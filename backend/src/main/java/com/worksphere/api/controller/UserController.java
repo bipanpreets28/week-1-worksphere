@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -49,5 +50,18 @@ public class UserController {
         }
         User updated = userService.updateUserRole(id, request.getRole());
         return ResponseEntity.ok(updated);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> removeUser(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Role", required = false) String requesterRole
+    ) {
+        if (requesterRole == null || !"ADMIN".equalsIgnoreCase(requesterRole.trim())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("status", 403, "error", "Forbidden", "message", "Only an Admin can remove team members."));
+        }
+        userService.deleteUser(id);
+        return ResponseEntity.ok(Map.of("deletedUserId", id));
     }
 }

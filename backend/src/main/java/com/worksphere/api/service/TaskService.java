@@ -1,6 +1,7 @@
 package com.worksphere.api.service;
 
 import com.worksphere.api.dto.CreateTaskRequest;
+import com.worksphere.api.model.DeletedTaskRecord;
 import com.worksphere.api.model.Task;
 import org.springframework.stereotype.Service;
 
@@ -21,8 +22,10 @@ public class TaskService {
 
     private final List<Task> tasks = new CopyOnWriteArrayList<>();
     private final AtomicLong idGenerator = new AtomicLong(0);
+    private final HistoryService historyService;
 
-    public TaskService() {
+    public TaskService(HistoryService historyService) {
+        this.historyService = historyService;
         seedInitialTasks();
     }
 
@@ -126,6 +129,15 @@ public class TaskService {
                 .orElseThrow(() -> new IllegalArgumentException("Task not found with id: " + id));
         target.setStatus(normalizedStatus);
         return target;
+    }
+
+    public DeletedTaskRecord deleteTask(Long id, String deletedBy) {
+        Task target = tasks.stream()
+                .filter(t -> t.getId().equals(id))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Task not found with id: " + id));
+        tasks.remove(target);
+        return historyService.recordDeletedTask(target, deletedBy);
     }
 
     private String normalizeEnumValue(String rawValue, String defaultValue, Set<String> allowed, String fieldName) {
