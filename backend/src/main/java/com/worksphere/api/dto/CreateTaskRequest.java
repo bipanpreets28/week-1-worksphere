@@ -18,6 +18,7 @@ public class CreateTaskRequest {
     private String status;
     private String priority;
     private String assignee;
+    private String project;
 
     public String getTitle() {
         return title;
@@ -57,5 +58,13 @@ public class CreateTaskRequest {
 
     public void setAssignee(String assignee) {
         this.assignee = assignee;
+    }
+
+    public String getProject() {
+        return project;
+    }
+
+    public void setProject(String project) {
+        this.project = project;
     }
 }

@@ -11,7 +11,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * In-memory task service for Week 1 REST API deliverables.
+ * In-memory task service for WorkSphere REST APIs.
  */
 @Service
 public class TaskService {
@@ -30,19 +30,41 @@ public class TaskService {
         tasks.add(new Task(
                 idGenerator.incrementAndGet(),
                 "Design login page",
-                "Build responsive login screen with role selection for Admin, Manager, and Employee.",
+                "Build responsive login screen with role-aware access.",
                 "TO_DO",
                 "HIGH",
                 "Rohan Verma",
+                "WorkSphere UI",
+                Instant.now()
+        ));
+        tasks.add(new Task(
+                idGenerator.incrementAndGet(),
+                "Write API specs",
+                "Document GET, POST, and PATCH /api/tasks contracts.",
+                "TO_DO",
+                "MEDIUM",
+                "Sneha Kapoor",
+                "Core Backend API",
                 Instant.now()
         ));
         tasks.add(new Task(
                 idGenerator.incrementAndGet(),
                 "Task API",
-                "Implement Spring Boot GET and POST /api/tasks endpoints with status codes.",
+                "Implement Spring Boot task endpoints with proper status codes.",
                 "IN_PROGRESS",
                 "HIGH",
-                "Priya Sharma",
+                "Sneha Kapoor",
+                "Core Backend API",
+                Instant.now()
+        ));
+        tasks.add(new Task(
+                idGenerator.incrementAndGet(),
+                "Role access rules",
+                "Enforce Admin-only role changes and Manager task assignment.",
+                "IN_PROGRESS",
+                "MEDIUM",
+                "Kabir Nair",
+                "Enterprise Security",
                 Instant.now()
         ));
         tasks.add(new Task(
@@ -52,6 +74,17 @@ public class TaskService {
                 "DONE",
                 "MEDIUM",
                 "Aarav Mehta",
+                "Database Architecture",
+                Instant.now()
+        ));
+        tasks.add(new Task(
+                idGenerator.incrementAndGet(),
+                "GitHub setup",
+                "Initialize repository with README, .gitignore, and structured commits.",
+                "DONE",
+                "LOW",
+                "Rohan Verma",
+                "WorkSphere UI",
                 Instant.now()
         ));
     }
@@ -73,10 +106,26 @@ public class TaskService {
                 request.getAssignee() == null || request.getAssignee().isBlank()
                         ? "Unassigned"
                         : request.getAssignee().trim(),
+                request.getProject() == null || request.getProject().isBlank()
+                        ? "WorkSphere UI"
+                        : request.getProject().trim(),
                 Instant.now()
         );
         tasks.add(task);
         return task;
+    }
+
+    public Task updateTaskStatus(Long id, String rawStatus) {
+        String normalizedStatus = normalizeEnumValue(rawStatus, null, ALLOWED_STATUSES, "status");
+        if (normalizedStatus == null) {
+            throw new IllegalArgumentException("Status is required");
+        }
+        Task target = tasks.stream()
+                .filter(t -> t.getId().equals(id))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Task not found with id: " + id));
+        target.setStatus(normalizedStatus);
+        return target;
     }
 
     private String normalizeEnumValue(String rawValue, String defaultValue, Set<String> allowed, String fieldName) {

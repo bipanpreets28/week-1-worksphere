@@ -13,18 +13,20 @@ public class Task {
     private String status;
     private String priority;
     private String assignee;
+    private String project;
     private Instant createdAt;
 
     public Task() {
     }
 
-    public Task(Long id, String title, String description, String status, String priority, String assignee, Instant createdAt) {
+    public Task(Long id, String title, String description, String status, String priority, String assignee, String project, Instant createdAt) {
         this.id = id;
         this.title = title;
         this.description = description;
         this.status = status;
         this.priority = priority;
         this.assignee = assignee;
+        this.project = project;
         this.createdAt = createdAt;
     }
 
@@ -74,6 +76,14 @@ public class Task {
 
     public void setAssignee(String assignee) {
         this.assignee = assignee;
+    }
+
+    public String getProject() {
+        return project;
+    }
+
+    public void setProject(String project) {
+        this.project = project;
     }
 
     public Instant getCreatedAt() {

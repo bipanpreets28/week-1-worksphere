@@ -1,0 +1,53 @@
+package com.worksphere.api.controller;
+
+import com.worksphere.api.dto.UpdateUserRoleRequest;
+import com.worksphere.api.model.User;
+import com.worksphere.api.service.UserService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * REST endpoints for listing users and managing role assignments.
+ */
+@RestController
+@RequestMapping("/api/users")
+@CrossOrigin(origins = "*")
+public class UserController {
+
+    private final UserService userService;
+
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<User>> getUsers() {
+        return ResponseEntity.ok(userService.getAllUsers());
+    }
+
+    @PatchMapping("/{id}/role")
+    public ResponseEntity<?> updateRole(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Role", required = false) String requesterRole,
+            @Valid @RequestBody UpdateUserRoleRequest request
+    ) {
+        if (requesterRole == null || !"ADMIN".equalsIgnoreCase(requesterRole.trim())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("status", 403, "error", "Forbidden", "message", "Only an Admin can change user roles."));
+        }
+        User updated = userService.updateUserRole(id, request.getRole());
+        return ResponseEntity.ok(updated);
+    }
+}
