@@ -1,0 +1,29 @@
+# Dependencies & build outputs
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Java / Spring Boot / Maven
+backend/target/
+*.jar
+*.war
+*.class
+.mvn/timing.properties
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# IDE & editor files
+.vscode/
+.idea/
+*.iml
+*.swp
+
+# Environment files
+.env
+.env.local
+.env.*.local
