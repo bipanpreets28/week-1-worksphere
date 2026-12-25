@@ -29,6 +29,16 @@ export default function App() {
   const [apiConnected, setApiConnected] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
 
+  const syncWorkspaceFromApi = async () => {
+    const data = await fetchWorkspaceData();
+    setTasks(data.tasks);
+    setUsers(data.users);
+    setProjects(data.projects);
+    setHistory(data.history || { tasks: [], projects: [] });
+    setApiConnected(true);
+    return data;
+  };
+
   useEffect(() => {
     let mounted = true;
     fetchWorkspaceData()
@@ -136,18 +146,26 @@ export default function App() {
   };
 
   const handleLogin = async (email, password) => {
-    if (apiConnected) {
+    try {
       const authenticated = await loginWithApi(email, password);
+      setApiConnected(true);
+      await syncWorkspaceFromApi();
       setCurrentUser(authenticated);
       return authenticated;
+    } catch (err) {
+      if (err.isHttpError) {
+        setApiConnected(true);
+        throw err;
+      }
+      setApiConnected(false);
+      const cleanEmail = email.trim().toLowerCase();
+      const matched = users.find((u) => u.email.toLowerCase() === cleanEmail);
+      if (!matched || matched.demoPassword !== password) {
+        throw new Error('Invalid email or password.');
+      }
+      setCurrentUser(matched);
+      return matched;
     }
-    const cleanEmail = email.trim().toLowerCase();
-    const matched = users.find((u) => u.email.toLowerCase() === cleanEmail);
-    if (!matched || matched.demoPassword !== password) {
-      throw new Error('Invalid email or password.');
-    }
-    setCurrentUser(matched);
-    return matched;
   };
 
   const handleResetPassword = async (userId, newPassword) => {
@@ -276,6 +294,7 @@ export default function App() {
       tasks={tasks}
       history={history}
       apiConnected={apiConnected}
+      onRetryConnection={syncWorkspaceFromApi}
       onLogout={() => setCurrentUser(null)}
       onCreateTask={handleCreateTask}
       onUpdateTaskStatus={handleUpdateTaskStatus}

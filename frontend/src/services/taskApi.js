@@ -8,7 +8,10 @@ async function requestWithTimeout(url, options = {}, timeoutMs = 2000) {
     const text = await response.text();
     const data = text ? JSON.parse(text) : null;
     if (!response.ok) {
-      throw new Error(data?.message || `HTTP ${response.status}`);
+      const err = new Error(data?.message || `HTTP ${response.status}`);
+      err.isHttpError = true;
+      err.status = response.status;
+      throw err;
     }
     return data;
   } finally {

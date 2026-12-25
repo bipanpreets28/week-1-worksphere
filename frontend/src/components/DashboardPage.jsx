@@ -59,6 +59,7 @@ export default function DashboardPage({
   tasks,
   history,
   apiConnected,
+  onRetryConnection,
   onLogout,
   onCreateTask,
   onUpdateTaskStatus,
@@ -233,20 +234,22 @@ export default function DashboardPage({
                 />
               </div>
             )}
-            <span
-              className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium ${
-                apiConnected
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                  : 'bg-slate-100 text-slate-600 border-slate-200'
-              }`}
-            >
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  apiConnected ? 'bg-emerald-500' : 'bg-slate-400'
-                }`}
-              />
-              {apiConnected ? 'API Connected' : 'Local Preview'}
-            </span>
+            {apiConnected ? (
+              <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium bg-emerald-50 text-emerald-800 border-emerald-200">
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                API Connected
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onRetryConnection?.().catch(() => {})}
+                title="Click to reconnect to localhost:8080"
+                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100"
+              >
+                <span className="w-2 h-2 rounded-full bg-amber-500" />
+                Local Preview (Retry API)
+              </button>
+            )}
           </div>
         </header>
 
