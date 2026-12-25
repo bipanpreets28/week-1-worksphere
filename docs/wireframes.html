@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorkSphere — UI Wireframes (Login + 3 Role Dashboards)</title>
+  <style>
+    * { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 32px; background: #f3f6f9; color: #1e293b; }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    .subtitle { color: #475569; margin: 0 0 28px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 24px; }
+    .frame { background: #ffffff; border: 2px solid #cbd5e1; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); }
+    .frame-header { background: #1e293b; color: #ffffff; padding: 10px 16px; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #64748b; }
+    .body { padding: 16px; }
+    .login-wire { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; min-height: 250px; }
+    .wire-box { border: 2px dashed #94a3b8; border-radius: 8px; padding: 14px; background: #f8fafc; }
+    .input-wire { height: 28px; border: 1.5px solid #94a3b8; border-radius: 6px; background: #fff; margin: 6px 0 10px; padding: 4px 8px; font-size: 12px; color: #64748b; }
+    .btn-wire { height: 30px; border-radius: 6px; background: #0f766e; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+    .dash-wire { display: grid; grid-template-columns: 110px 1fr; gap: 12px; min-height: 250px; }
+    .side-wire { border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #f8fafc; font-size: 12px; }
+    .nav-item { padding: 6px 8px; border-radius: 5px; margin-bottom: 4px; color: #475569; }
+    .nav-item.active { background: #ccfbf1; color: #0f766e; font-weight: 600; }
+    .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi-card { border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 8px; background: #f8fafc; }
+    .kpi-label { font-size: 10px; color: #64748b; text-transform: uppercase; }
+    .kpi-val { font-size: 18px; font-weight: 700; color: #0f766e; margin-top: 2px; }
+    .kanban-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .col-wire { border: 1.5px dashed #94a3b8; border-radius: 8px; padding: 8px; background: #f8fafc; }
+    .col-title { font-size: 11px; font-weight: 700; margin-bottom: 6px; color: #334155; }
+    .task-chip { background: #fff; border: 1px solid #cbd5e1; border-radius: 5px; padding: 5px 7px; font-size: 11px; margin-bottom: 5px; }
+    .footer-strip { border: 1.5px dashed #cbd5e1; border-radius: 6px; padding: 7px 10px; font-size: 11px; color: #475569; background: #f8fafc; }
+  </style>
+</head>
+<body>
+  <h1>WorkSphere — Week 1 UI Wireframes</h1>
+  <p class="subtitle">Low-fidelity wireframes: Login Page + 3 Role-Based Dashboards (Admin, Manager, Employee)</p>
+
+  <div class="grid">
+    <!-- Wireframe 1: Login -->
+    <div class="frame">
+      <div class="frame-header">
+        <span>1. Login Screen Wireframe</span>
+        <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      </div>
+      <div class="body">
+        <div class="login-wire">
+          <div class="wire-box">
+            <strong>WorkSphere</strong>
+            <p style="font-size:12px; color:#475569;">Enterprise Project &amp; Task Management</p>
+            <div class="footer-strip" style="margin-top:20px;">• Role-based workspace<br/>• Real-time Kanban boards<br/>• Team &amp; Sprint reports</div>
+          </div>
+          <div class="wire-box">
+            <strong>Sign In</strong>
+            <div class="input-wire">Email Address</div>
+            <div class="input-wire">Password (••••••••)</div>
+            <div class="input-wire">Role: Admin / Manager / Employee</div>
+            <div class="btn-wire">Login to Dashboard</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wireframe 2: Admin Dashboard -->
+    <div class="frame">
+      <div class="frame-header">
+        <span>2. Admin Dashboard Wireframe</span>
+        <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      </div>
+      <div class="body">
+        <div class="dash-wire">
+          <div class="side-wire">
+            <div class="nav-item active">Dashboard</div>
+            <div class="nav-item">Projects</div>
+            <div class="nav-item">Team</div>
+            <div class="nav-item">Tasks</div>
+            <div class="nav-item">Reports</div>
+            <div class="nav-item">Users &amp; Roles</div>
+          </div>
+          <div>
+            <div class="kpi-row">
+              <div class="kpi-card"><div class="kpi-label">Org Projects</div><div class="kpi-val">8</div></div>
+              <div class="kpi-card"><div class="kpi-label">Active Users</div><div class="kpi-val">42</div></div>
+              <div class="kpi-card"><div class="kpi-label">Completed</div><div class="kpi-val">61</div></div>
+            </div>
+            <div class="kanban-row">
+              <div class="col-wire"><div class="col-title">To Do</div><div class="task-chip">RBAC Policy</div><div class="task-chip">Audit Setup</div></div>
+              <div class="col-wire"><div class="col-title">In Progress</div><div class="task-chip">Team Sync</div><div class="task-chip">SSO Config</div></div>
+              <div class="col-wire"><div class="col-title">Done</div><div class="task-chip">DB Schema</div><div class="task-chip">Git Setup</div></div>
+            </div>
+            <div class="footer-strip">Admin Panel: User Directory, Role Assignments (Admin / Manager / Employee) &amp; Org Reports</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wireframe 3: Manager Dashboard -->
+    <div class="frame">
+      <div class="frame-header">
+        <span>3. Manager Dashboard Wireframe</span>
+        <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      </div>
+      <div class="body">
+        <div class="dash-wire">
+          <div class="side-wire">
+            <div class="nav-item active">Dashboard</div>
+            <div class="nav-item">Projects</div>
+            <div class="nav-item">Team</div>
+            <div class="nav-item">Tasks</div>
+            <div class="nav-item">Reports</div>
+          </div>
+          <div>
+            <div class="kpi-row">
+              <div class="kpi-card"><div class="kpi-label">Team Projects</div><div class="kpi-val">4</div></div>
+              <div class="kpi-card"><div class="kpi-label">Open Tasks</div><div class="kpi-val">16</div></div>
+              <div class="kpi-card"><div class="kpi-label">Completed</div><div class="kpi-val">34</div></div>
+            </div>
+            <div class="kanban-row">
+              <div class="col-wire"><div class="col-title">To Do</div><div class="task-chip">API Specs</div><div class="task-chip">Sprint Plan</div></div>
+              <div class="col-wire"><div class="col-title">In Progress</div><div class="task-chip">Task API</div><div class="task-chip">Role Guard</div></div>
+              <div class="col-wire"><div class="col-title">Done</div><div class="task-chip">Wireframes</div><div class="task-chip">ER Diagram</div></div>
+            </div>
+            <div class="footer-strip">Manager Panel: Create Project, Assign Tasks to Employees &amp; Monitor Team Velocity</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wireframe 4: Employee Dashboard -->
+    <div class="frame">
+      <div class="frame-header">
+        <span>4. Employee Dashboard Wireframe</span>
+        <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      </div>
+      <div class="body">
+        <div class="dash-wire">
+          <div class="side-wire">
+            <div class="nav-item active">Dashboard</div>
+            <div class="nav-item">My Projects</div>
+            <div class="nav-item">My Tasks</div>
+            <div class="nav-item">Reports</div>
+          </div>
+          <div>
+            <div class="kpi-row">
+              <div class="kpi-card"><div class="kpi-label">My Projects</div><div class="kpi-val">2</div></div>
+              <div class="kpi-card"><div class="kpi-label">Assigned</div><div class="kpi-val">6</div></div>
+              <div class="kpi-card"><div class="kpi-label">Completed</div><div class="kpi-val">12</div></div>
+            </div>
+            <div class="kanban-row">
+              <div class="col-wire"><div class="col-title">To Do</div><div class="task-chip">Login UI</div><div class="task-chip">Form Check</div></div>
+              <div class="col-wire"><div class="col-title">In Progress</div><div class="task-chip">Kanban CSS</div><div class="task-chip">Card Grid</div></div>
+              <div class="col-wire"><div class="col-title">Done</div><div class="task-chip">Repo Setup</div><div class="task-chip">Env Check</div></div>
+            </div>
+            <div class="footer-strip">Employee Panel: Daily Task Checklist, Status Updates &amp; Upcoming Deadlines</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
