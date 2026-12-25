@@ -40,6 +40,9 @@ public class DeletedTaskRecord {
     @Column(length = 150)
     private String project;
 
+    @Column(length = 30)
+    private String dueDate;
+
     @Column(nullable = false, length = 120)
     private String deletedBy;
 
@@ -57,6 +60,7 @@ public class DeletedTaskRecord {
         this.priority = task.getPriority();
         this.assignee = task.getAssignee();
         this.project = task.getProject();
+        this.dueDate = task.getDueDate();
         this.deletedBy = deletedBy;
         this.deletedAt = deletedAt;
     }
@@ -91,6 +95,10 @@ public class DeletedTaskRecord {
 
     public String getProject() {
         return project;
+    }
+
+    public String getDueDate() {
+        return dueDate;
     }
 
     public String getDeletedBy() {

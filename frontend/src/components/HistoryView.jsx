@@ -1,5 +1,5 @@
-import React from 'react';
-import { FolderKanban, History, Trash2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { FolderKanban, History, RotateCcw, Trash2 } from 'lucide-react';
 
 function formatTimestamp(raw) {
   if (!raw) return 'Just now';
@@ -10,9 +10,39 @@ function formatTimestamp(raw) {
   }
 }
 
-export default function HistoryView({ history }) {
+export default function HistoryView({
+  history,
+  currentUser,
+  onRestoreTask,
+  onRestoreProject,
+}) {
+  const [feedback, setFeedback] = useState('');
+  const [error, setError] = useState('');
   const deletedTasks = history?.tasks || [];
   const deletedProjects = history?.projects || [];
+  const isAdmin = currentUser?.role === 'ADMIN';
+
+  const handleRestoreTask = async (item) => {
+    setFeedback('');
+    setError('');
+    try {
+      await onRestoreTask(item);
+      setFeedback(`Restored task "${item.title}" back to your board.`);
+    } catch (err) {
+      setError(err.message || 'Could not restore task.');
+    }
+  };
+
+  const handleRestoreProject = async (proj) => {
+    setFeedback('');
+    setError('');
+    try {
+      await onRestoreProject(proj);
+      setFeedback(`Restored project "${proj.name}" back to Projects.`);
+    } catch (err) {
+      setError(err.message || 'Could not restore project.');
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -20,8 +50,20 @@ export default function HistoryView({ history }) {
         <h2 className="text-lg font-bold text-slate-900">Deletion History</h2>
         <p className="text-sm text-slate-500">
           Audit log of deleted tasks and deleted projects across the workspace.
+          {isAdmin && ' As Admin, you can restore deleted items.'}
         </p>
       </div>
+
+      {error && (
+        <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-2.5 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+      {feedback && (
+        <div className="rounded-lg bg-teal-50 border border-teal-200 px-4 py-2.5 text-sm text-teal-800">
+          {feedback}
+        </div>
+      )}
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -61,18 +103,19 @@ export default function HistoryView({ history }) {
                 <th className="px-5 py-3 font-semibold">Status</th>
                 <th className="px-5 py-3 font-semibold">Deleted By</th>
                 <th className="px-5 py-3 font-semibold">Deleted At</th>
+                {isAdmin && <th className="px-5 py-3 font-semibold">Restore</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {deletedTasks.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-6 text-center text-slate-500">
+                  <td colSpan={isAdmin ? 7 : 6} className="px-5 py-6 text-center text-slate-500">
                     No deleted tasks yet.
                   </td>
                 </tr>
               ) : (
                 deletedTasks.map((item, idx) => (
-                  <tr key={`${item.id}-${idx}`} className="hover:bg-slate-50/70">
+                  <tr key={`${item.historyId || item.id}-${idx}`} className="hover:bg-slate-50/70">
                     <td className="px-5 py-3.5">
                       <div className="font-semibold text-slate-900">{item.title}</div>
                       {item.description && (
@@ -86,6 +129,18 @@ export default function HistoryView({ history }) {
                     <td className="px-5 py-3.5 text-xs text-slate-500">
                       {formatTimestamp(item.deletedAt)}
                     </td>
+                    {isAdmin && (
+                      <td className="px-5 py-3.5">
+                        <button
+                          type="button"
+                          onClick={() => handleRestoreTask(item)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-semibold"
+                        >
+                          <RotateCcw className="w-3 h-3" />
+                          Restore
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}
@@ -110,18 +165,19 @@ export default function HistoryView({ history }) {
                 <th className="px-5 py-3 font-semibold">Status</th>
                 <th className="px-5 py-3 font-semibold">Deleted By</th>
                 <th className="px-5 py-3 font-semibold">Deleted At</th>
+                {isAdmin && <th className="px-5 py-3 font-semibold">Restore</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {deletedProjects.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-6 text-center text-slate-500">
+                  <td colSpan={isAdmin ? 7 : 6} className="px-5 py-6 text-center text-slate-500">
                     No deleted projects yet.
                   </td>
                 </tr>
               ) : (
                 deletedProjects.map((proj, idx) => (
-                  <tr key={`${proj.id}-${idx}`} className="hover:bg-slate-50/70">
+                  <tr key={`${proj.historyId || proj.id}-${idx}`} className="hover:bg-slate-50/70">
                     <td className="px-5 py-3.5">
                       <div className="font-semibold text-slate-900">{proj.name}</div>
                       {proj.description && (
@@ -135,6 +191,18 @@ export default function HistoryView({ history }) {
                     <td className="px-5 py-3.5 text-xs text-slate-500">
                       {formatTimestamp(proj.deletedAt)}
                     </td>
+                    {isAdmin && (
+                      <td className="px-5 py-3.5">
+                        <button
+                          type="button"
+                          onClick={() => handleRestoreProject(proj)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-semibold"
+                        >
+                          <RotateCcw className="w-3 h-3" />
+                          Restore
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}

@@ -19,6 +19,7 @@ public class CreateTaskRequest {
     private String priority;
     private String assignee;
     private String project;
+    private String dueDate;
 
     public String getTitle() {
         return title;
@@ -66,5 +67,13 @@ public class CreateTaskRequest {
 
     public void setProject(String project) {
         this.project = project;
+    }
+
+    public String getDueDate() {
+        return dueDate;
+    }
+
+    public void setDueDate(String dueDate) {
+        this.dueDate = dueDate;
     }
 }

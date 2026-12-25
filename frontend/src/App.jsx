@@ -7,6 +7,7 @@ import {
   INITIAL_USERS,
 } from './data/mockData';
 import {
+  changeOwnPasswordInApi,
   createProjectInApi,
   createTaskInApi,
   createUserInApi,
@@ -16,6 +17,8 @@ import {
   loginWithApi,
   removeUserInApi,
   resetUserPasswordInApi,
+  restoreProjectFromHistoryInApi,
+  restoreTaskFromHistoryInApi,
   updateProjectStatusInApi,
   updateTaskStatusInApi,
   updateUserRoleInApi,
@@ -74,6 +77,7 @@ export default function App() {
       priority: safePayload.priority || 'MEDIUM',
       assignee: safePayload.assignee || 'Unassigned',
       project: safePayload.project || 'WorkSphere UI',
+      dueDate: safePayload.dueDate || null,
       createdAt: new Date().toISOString().slice(0, 10),
     };
     setTasks((prev) => [...prev, localTask]);
@@ -179,6 +183,63 @@ export default function App() {
     setUsers((prev) =>
       prev.map((u) => (u.id === userId ? { ...u, demoPassword: newPassword } : u))
     );
+  };
+
+  const handleChangeOwnPassword = async (currentPassword, newPassword) => {
+    if (!currentUser) return;
+    if (apiConnected) {
+      await changeOwnPasswordInApi(currentUser.email, currentPassword, newPassword);
+      return;
+    }
+    if (currentUser.demoPassword !== currentPassword) {
+      throw new Error('Current password is incorrect.');
+    }
+    setUsers((prev) =>
+      prev.map((u) => (u.id === currentUser.id ? { ...u, demoPassword: newPassword } : u))
+    );
+    setCurrentUser((prev) => ({ ...prev, demoPassword: newPassword }));
+  };
+
+  const handleRestoreTask = async (historyItem) => {
+    if (currentUser?.role !== 'ADMIN') {
+      throw new Error('Only an Admin can restore items from history.');
+    }
+    if (apiConnected && historyItem.historyId) {
+      const restored = await restoreTaskFromHistoryInApi(historyItem.historyId, currentUser.role);
+      setTasks((prev) => [...prev, restored]);
+      setHistory((prev) => ({
+        ...prev,
+        tasks: prev.tasks.filter((item) => item.historyId !== historyItem.historyId),
+      }));
+      return;
+    }
+    const { deletedBy, deletedAt, historyId, ...taskFields } = historyItem;
+    setTasks((prev) => [...prev, { ...taskFields, id: Date.now() }]);
+    setHistory((prev) => ({
+      ...prev,
+      tasks: prev.tasks.filter((item) => item !== historyItem),
+    }));
+  };
+
+  const handleRestoreProject = async (historyItem) => {
+    if (currentUser?.role !== 'ADMIN') {
+      throw new Error('Only an Admin can restore items from history.');
+    }
+    if (apiConnected && historyItem.historyId) {
+      const restored = await restoreProjectFromHistoryInApi(historyItem.historyId, currentUser.role);
+      setProjects((prev) => [...prev, restored]);
+      setHistory((prev) => ({
+        ...prev,
+        projects: prev.projects.filter((item) => item.historyId !== historyItem.historyId),
+      }));
+      return;
+    }
+    const { deletedBy, deletedAt, historyId, ...projectFields } = historyItem;
+    setProjects((prev) => [...prev, { ...projectFields, id: Date.now() }]);
+    setHistory((prev) => ({
+      ...prev,
+      projects: prev.projects.filter((item) => item !== historyItem),
+    }));
   };
 
   const handleChangeUserRole = async (userId, nextRole) => {
@@ -302,10 +363,13 @@ export default function App() {
       onAddUser={handleAddUser}
       onChangeUserRole={handleChangeUserRole}
       onResetPassword={handleResetPassword}
+      onChangeOwnPassword={handleChangeOwnPassword}
       onRemoveUser={handleRemoveUser}
       onCreateProject={handleCreateProject}
       onUpdateProjectStatus={handleUpdateProjectStatus}
       onDeleteProject={handleDeleteProject}
+      onRestoreTask={handleRestoreTask}
+      onRestoreProject={handleRestoreProject}
     />
   );
 }

@@ -48,6 +48,9 @@ public class TaskService {
                 request.getProject() == null || request.getProject().isBlank()
                         ? "WorkSphere UI"
                         : request.getProject().trim(),
+                request.getDueDate() == null || request.getDueDate().isBlank()
+                        ? null
+                        : request.getDueDate().trim(),
                 Instant.now()
         );
         return taskRepository.save(task);

@@ -7,6 +7,7 @@ import {
   Clock,
   FolderKanban,
   History,
+  KeyRound,
   Layers,
   LayoutDashboard,
   LogOut,
@@ -67,15 +68,25 @@ export default function DashboardPage({
   onAddUser,
   onChangeUserRole,
   onResetPassword,
+  onChangeOwnPassword,
   onRemoveUser,
   onCreateProject,
   onUpdateProjectStatus,
   onDeleteProject,
+  onRestoreTask,
+  onRestoreProject,
 }) {
   const [activeNav, setActiveNav] = useState('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyMyTasks, setOnlyMyTasks] = useState(currentUser.role === 'EMPLOYEE');
+  const [draggedTaskId, setDraggedTaskId] = useState(null);
+  const [dragOverColumn, setDragOverColumn] = useState(null);
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [passwordMsg, setPasswordMsg] = useState('');
+  const [passwordErr, setPasswordErr] = useState('');
 
   const canDeleteTasks = currentUser.role === 'ADMIN' || currentUser.role === 'MANAGER';
 
@@ -180,12 +191,25 @@ export default function DashboardPage({
           </nav>
         </div>
 
-        <div className="p-4 border-t border-slate-800 space-y-3">
+        <div className="p-4 border-t border-slate-800 space-y-2.5">
           <div className="rounded-xl bg-slate-800/80 p-3">
             <p className="text-xs text-slate-400">Signed in as</p>
             <p className="text-sm font-semibold text-white truncate">{currentUser.fullName}</p>
             <p className="text-xs text-teal-300 font-medium">{currentUser.role}</p>
           </div>
+          <button
+            type="button"
+            onClick={() => {
+              setShowPasswordModal(true);
+              setPasswordMsg('');
+              setPasswordErr('');
+              setMobileMenuOpen(false);
+            }}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-slate-700 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors"
+          >
+            <KeyRound className="w-3.5 h-3.5" />
+            Change Password
+          </button>
           <button
             type="button"
             onClick={onLogout}
@@ -337,17 +361,35 @@ export default function DashboardPage({
                     Interactive Kanban Board
                   </h3>
                   <span className="text-xs text-slate-500">
-                    Click status buttons on any card to move it
+                    Drag cards or click status buttons to move
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {KANBAN_COLUMNS.map((column) => {
                     const colTasks = dashboardTasks.filter((t) => t.status === column.id);
+                    const isDropTarget = dragOverColumn === column.id;
                     return (
                       <div
                         key={column.id}
-                        className="bg-slate-100/80 rounded-xl border border-slate-200 p-3.5 flex flex-col gap-3"
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          setDragOverColumn(column.id);
+                        }}
+                        onDragLeave={() => setDragOverColumn(null)}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          setDragOverColumn(null);
+                          if (draggedTaskId != null) {
+                            onUpdateTaskStatus(draggedTaskId, column.id);
+                            setDraggedTaskId(null);
+                          }
+                        }}
+                        className={`rounded-xl border p-3.5 flex flex-col gap-3 transition-colors ${
+                          isDropTarget
+                            ? 'bg-teal-50 border-teal-400'
+                            : 'bg-slate-100/80 border-slate-200'
+                        }`}
                       >
                         <div className="flex items-center justify-between px-1">
                           <div className="flex items-center gap-2">
@@ -364,13 +406,19 @@ export default function DashboardPage({
                         <div className="space-y-2.5">
                           {colTasks.length === 0 ? (
                             <div className="bg-white/70 border border-dashed border-slate-300 rounded-lg p-4 text-center text-xs text-slate-500">
-                              No tasks in {column.title}.
+                              Drop or move tasks to {column.title}.
                             </div>
                           ) : (
                             colTasks.map((task) => (
                               <article
                                 key={task.id}
-                                className="bg-white rounded-lg border border-slate-200 p-3.5 shadow-sm hover:border-teal-400 transition-colors"
+                                draggable
+                                onDragStart={() => setDraggedTaskId(task.id)}
+                                onDragEnd={() => {
+                                  setDraggedTaskId(null);
+                                  setDragOverColumn(null);
+                                }}
+                                className="bg-white rounded-lg border border-slate-200 p-3.5 shadow-sm hover:border-teal-400 transition-colors cursor-grab active:cursor-grabbing"
                               >
                                 <div className="flex items-center justify-between gap-2 mb-2">
                                   <span className="text-[11px] font-semibold text-slate-400">
@@ -397,6 +445,7 @@ export default function DashboardPage({
                                   <span className="inline-flex items-center gap-1 text-xs text-slate-500">
                                     <Calendar className="w-3.5 h-3.5" />
                                     {task.assignee}
+                                    {task.dueDate ? ` • Due ${task.dueDate}` : ''}
                                   </span>
                                   <span className="w-6 h-6 rounded-full bg-slate-800 text-white text-[10px] font-bold flex items-center justify-center shrink-0">
                                     {toInitials(task.assignee)}
@@ -496,9 +545,94 @@ export default function DashboardPage({
             <ReportsView tasks={tasks} users={users} projects={projects} />
           )}
 
-          {activeNav === 'history' && <HistoryView history={history} />}
+          {activeNav === 'history' && (
+            <HistoryView
+              history={history}
+              currentUser={currentUser}
+              onRestoreTask={onRestoreTask}
+              onRestoreProject={onRestoreProject}
+            />
+          )}
         </main>
       </div>
+
+      {/* Change Own Password Modal */}
+      {showPasswordModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setPasswordErr('');
+              setPasswordMsg('');
+              if (newPassword.length < 6) {
+                setPasswordErr('New password must be at least 6 characters.');
+                return;
+              }
+              try {
+                await onChangeOwnPassword(currentPassword, newPassword);
+                setPasswordMsg('Your password has been updated.');
+                setCurrentPassword('');
+                setNewPassword('');
+              } catch (err) {
+                setPasswordErr(err.message || 'Could not update password.');
+              }
+            }}
+            className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 p-6 shadow-xl space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-slate-900">Change My Password</h3>
+              <button
+                type="button"
+                onClick={() => setShowPasswordModal(false)}
+                className="text-slate-400 hover:text-slate-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {passwordErr && (
+              <p className="text-xs text-red-600 bg-red-50 border border-red-200 px-3 py-2 rounded-lg">
+                {passwordErr}
+              </p>
+            )}
+            {passwordMsg && (
+              <p className="text-xs text-teal-800 bg-teal-50 border border-teal-200 px-3 py-2 rounded-lg">
+                {passwordMsg}
+              </p>
+            )}
+            <div className="space-y-3">
+              <input
+                type="password"
+                placeholder="Current password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              />
+              <input
+                type="password"
+                placeholder="New password (min 6 chars)"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowPasswordModal(false)}
+                className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-700"
+              >
+                Close
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold"
+              >
+                Update Password
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

@@ -27,6 +27,7 @@ export default function TasksView({
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState('MEDIUM');
   const [project, setProject] = useState(projects[0]?.name || 'WorkSphere UI');
+  const [dueDate, setDueDate] = useState('');
   const [assignTarget, setAssignTarget] = useState('ALL_EMPLOYEES');
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
@@ -75,6 +76,7 @@ export default function TasksView({
           priority,
           assignee: person,
           project,
+          dueDate: dueDate || null,
         });
       }
 
@@ -85,6 +87,7 @@ export default function TasksView({
       );
       setTitle('');
       setDescription('');
+      setDueDate('');
     } catch (err) {
       setError(err.message || 'Could not assign task.');
     } finally {
@@ -192,7 +195,7 @@ export default function TasksView({
             </select>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <select
               value={project}
               onChange={(e) => setProject(e.target.value)}
@@ -204,6 +207,13 @@ export default function TasksView({
                 </option>
               ))}
             </select>
+            <input
+              type="date"
+              aria-label="Due date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              className="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+            />
             <input
               type="text"
               placeholder="Task description"
@@ -254,6 +264,11 @@ export default function TasksView({
                       <div className="font-semibold text-slate-900">{task.title}</div>
                       {task.description && (
                         <div className="text-xs text-slate-500 mt-0.5">{task.description}</div>
+                      )}
+                      {task.dueDate && (
+                        <div className="text-[11px] text-teal-700 font-medium mt-0.5">
+                          Due: {task.dueDate}
+                        </div>
                       )}
                     </td>
                     <td className="px-5 py-3.5 text-slate-600">{task.project}</td>

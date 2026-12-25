@@ -196,5 +196,29 @@ class TaskControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tasks[0].id").value(2))
                 .andExpect(jsonPath("$.projects[0].id").value(4));
+
+        mockMvc.perform(post("/api/history/tasks/1/restore")
+                        .header("X-User-Role", "MANAGER"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/history/tasks/1/restore")
+                        .header("X-User-Role", "ADMIN"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Write API specs"));
+
+        mockMvc.perform(post("/api/history/projects/1/restore")
+                        .header("X-User-Role", "ADMIN"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Database Architecture"));
+
+        mockMvc.perform(patch("/api/auth/password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"manager@worksphere.io\",\"currentPassword\":\"Wrong\",\"newPassword\":\"NewMgr@123\"}"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(patch("/api/auth/password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"manager@worksphere.io\",\"currentPassword\":\"Manager@202\",\"newPassword\":\"NewMgr@123\"}"))
+                .andExpect(status().isOk());
     }
 }

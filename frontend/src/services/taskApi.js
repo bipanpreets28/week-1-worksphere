@@ -62,6 +62,28 @@ export function loginWithApi(email, password) {
   }, 5000);
 }
 
+export function changeOwnPasswordInApi(email, currentPassword, newPassword) {
+  return requestWithTimeout(`${API_BASE_URL}/api/auth/password`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, currentPassword, newPassword }),
+  }, 4000);
+}
+
+export function restoreTaskFromHistoryInApi(historyId, requesterRole) {
+  return requestWithTimeout(`${API_BASE_URL}/api/history/tasks/${historyId}/restore`, {
+    method: 'POST',
+    headers: { 'X-User-Role': requesterRole },
+  }, 4000);
+}
+
+export function restoreProjectFromHistoryInApi(historyId, requesterRole) {
+  return requestWithTimeout(`${API_BASE_URL}/api/history/projects/${historyId}/restore`, {
+    method: 'POST',
+    headers: { 'X-User-Role': requesterRole },
+  }, 4000);
+}
+
 export function createUserInApi(userPayload, requesterRole) {
   return requestWithTimeout(`${API_BASE_URL}/api/users`, {
     method: 'POST',

@@ -38,6 +38,9 @@ public class Task {
     @Column(nullable = false, length = 150)
     private String project;
 
+    @Column(length = 30)
+    private String dueDate;
+
     @Column(nullable = false)
     private Instant createdAt;
 
@@ -45,6 +48,10 @@ public class Task {
     }
 
     public Task(Long id, String title, String description, String status, String priority, String assignee, String project, Instant createdAt) {
+        this(id, title, description, status, priority, assignee, project, null, createdAt);
+    }
+
+    public Task(Long id, String title, String description, String status, String priority, String assignee, String project, String dueDate, Instant createdAt) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -52,6 +59,7 @@ public class Task {
         this.priority = priority;
         this.assignee = assignee;
         this.project = project;
+        this.dueDate = dueDate;
         this.createdAt = createdAt;
     }
 
@@ -109,6 +117,14 @@ public class Task {
 
     public void setProject(String project) {
         this.project = project;
+    }
+
+    public String getDueDate() {
+        return dueDate;
+    }
+
+    public void setDueDate(String dueDate) {
+        this.dueDate = dueDate;
     }
 
     public Instant getCreatedAt() {
