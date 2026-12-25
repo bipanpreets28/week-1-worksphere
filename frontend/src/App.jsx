@@ -13,7 +13,9 @@ import {
   deleteProjectInApi,
   deleteTaskInApi,
   fetchWorkspaceData,
+  loginWithApi,
   removeUserInApi,
+  resetUserPasswordInApi,
   updateProjectStatusInApi,
   updateTaskStatusInApi,
   updateUserRoleInApi,
@@ -127,9 +129,38 @@ export default function App() {
       email: cleanEmail,
       role: payload.role || 'EMPLOYEE',
       team: payload.team?.trim() || 'Engineering',
+      demoPassword: payload.password,
     };
     setUsers((prev) => [...prev, localUser]);
     return localUser;
+  };
+
+  const handleLogin = async (email, password) => {
+    if (apiConnected) {
+      const authenticated = await loginWithApi(email, password);
+      setCurrentUser(authenticated);
+      return authenticated;
+    }
+    const cleanEmail = email.trim().toLowerCase();
+    const matched = users.find((u) => u.email.toLowerCase() === cleanEmail);
+    if (!matched || matched.demoPassword !== password) {
+      throw new Error('Invalid email or password.');
+    }
+    setCurrentUser(matched);
+    return matched;
+  };
+
+  const handleResetPassword = async (userId, newPassword) => {
+    if (currentUser?.role !== 'ADMIN') {
+      throw new Error('Only an Admin can reset passwords.');
+    }
+    if (apiConnected) {
+      await resetUserPasswordInApi(userId, newPassword, currentUser.role);
+      return;
+    }
+    setUsers((prev) =>
+      prev.map((u) => (u.id === userId ? { ...u, demoPassword: newPassword } : u))
+    );
   };
 
   const handleChangeUserRole = async (userId, nextRole) => {
@@ -229,7 +260,7 @@ export default function App() {
   };
 
   if (!currentUser) {
-    return <LoginPage users={users} onLogin={setCurrentUser} />;
+    return <LoginPage onLogin={handleLogin} />;
   }
 
   return (
@@ -246,6 +277,7 @@ export default function App() {
       onDeleteTask={handleDeleteTask}
       onAddUser={handleAddUser}
       onChangeUserRole={handleChangeUserRole}
+      onResetPassword={handleResetPassword}
       onRemoveUser={handleRemoveUser}
       onCreateProject={handleCreateProject}
       onUpdateProjectStatus={handleUpdateProjectStatus}

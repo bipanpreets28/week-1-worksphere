@@ -8,19 +8,31 @@ import com.worksphere.api.repository.DeletedTaskRepository;
 import com.worksphere.api.repository.ProjectRepository;
 import com.worksphere.api.repository.TaskRepository;
 import com.worksphere.api.repository.UserRepository;
+import com.worksphere.api.service.UserService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Seeds initial workspace data into PostgreSQL when tables are empty.
+ * Seeds initial workspace data into PostgreSQL when tables are empty
+ * and ensures seeded accounts have distinct hashed passwords.
  */
 @Component
 public class DataInitializer implements CommandLineRunner {
 
+    private static final Map<String, String> DEFAULT_PASSWORDS = Map.of(
+            "admin@worksphere.io", "Admin@101",
+            "manager@worksphere.io", "Manager@202",
+            "rohan@worksphere.io", "Rohan@303",
+            "sneha@worksphere.io", "Sneha@404",
+            "kabir@worksphere.io", "Kabir@505"
+    );
+
     private final UserRepository userRepository;
+    private final UserService userService;
     private final ProjectRepository projectRepository;
     private final TaskRepository taskRepository;
     private final DeletedTaskRepository deletedTaskRepository;
@@ -28,12 +40,14 @@ public class DataInitializer implements CommandLineRunner {
 
     public DataInitializer(
             UserRepository userRepository,
+            UserService userService,
             ProjectRepository projectRepository,
             TaskRepository taskRepository,
             DeletedTaskRepository deletedTaskRepository,
             DeletedProjectRepository deletedProjectRepository
     ) {
         this.userRepository = userRepository;
+        this.userService = userService;
         this.projectRepository = projectRepository;
         this.taskRepository = taskRepository;
         this.deletedTaskRepository = deletedTaskRepository;
@@ -44,12 +58,21 @@ public class DataInitializer implements CommandLineRunner {
     public void run(String... args) {
         if (userRepository.count() == 0) {
             userRepository.saveAll(List.of(
-                    new User(null, "Aarav Mehta", "admin@worksphere.io", "ADMIN", "Platform Ops"),
-                    new User(null, "Priya Sharma", "manager@worksphere.io", "MANAGER", "Engineering"),
-                    new User(null, "Rohan Verma", "rohan@worksphere.io", "EMPLOYEE", "Frontend"),
-                    new User(null, "Sneha Kapoor", "sneha@worksphere.io", "EMPLOYEE", "Backend"),
-                    new User(null, "Kabir Nair", "kabir@worksphere.io", "EMPLOYEE", "QA & DevOps")
+                    new User(null, "Aarav Mehta", "admin@worksphere.io", "ADMIN", "Platform Ops", userService.hashPassword("Admin@101")),
+                    new User(null, "Priya Sharma", "manager@worksphere.io", "MANAGER", "Engineering", userService.hashPassword("Manager@202")),
+                    new User(null, "Rohan Verma", "rohan@worksphere.io", "EMPLOYEE", "Frontend", userService.hashPassword("Rohan@303")),
+                    new User(null, "Sneha Kapoor", "sneha@worksphere.io", "EMPLOYEE", "Backend", userService.hashPassword("Sneha@404")),
+                    new User(null, "Kabir Nair", "kabir@worksphere.io", "EMPLOYEE", "QA & DevOps", userService.hashPassword("Kabir@505"))
             ));
+        } else {
+            List<User> existing = userRepository.findAll();
+            for (User u : existing) {
+                if (u.getPasswordHash() == null || u.getPasswordHash().isBlank()) {
+                    String fallback = DEFAULT_PASSWORDS.getOrDefault(u.getEmail().toLowerCase(), "WorkSphere@999");
+                    u.setPasswordHash(userService.hashPassword(fallback));
+                    userRepository.save(u);
+                }
+            }
         }
 
         if (projectRepository.count() == 0 && deletedProjectRepository.count() == 0) {

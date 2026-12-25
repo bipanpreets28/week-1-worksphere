@@ -14,6 +14,7 @@ export const INITIAL_USERS = [
     email: 'admin@worksphere.io',
     role: 'ADMIN',
     team: 'Platform Ops',
+    demoPassword: 'Admin@101',
   },
   {
     id: 2,
@@ -21,6 +22,7 @@ export const INITIAL_USERS = [
     email: 'manager@worksphere.io',
     role: 'MANAGER',
     team: 'Engineering',
+    demoPassword: 'Manager@202',
   },
   {
     id: 3,
@@ -28,6 +30,7 @@ export const INITIAL_USERS = [
     email: 'rohan@worksphere.io',
     role: 'EMPLOYEE',
     team: 'Frontend',
+    demoPassword: 'Rohan@303',
   },
   {
     id: 4,
@@ -35,6 +38,7 @@ export const INITIAL_USERS = [
     email: 'sneha@worksphere.io',
     role: 'EMPLOYEE',
     team: 'Backend',
+    demoPassword: 'Sneha@404',
   },
   {
     id: 5,
@@ -42,6 +46,7 @@ export const INITIAL_USERS = [
     email: 'kabir@worksphere.io',
     role: 'EMPLOYEE',
     team: 'QA & DevOps',
+    demoPassword: 'Kabir@505',
   },
 ];
 

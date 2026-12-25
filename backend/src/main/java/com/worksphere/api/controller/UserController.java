@@ -1,6 +1,7 @@
 package com.worksphere.api.controller;
 
 import com.worksphere.api.dto.CreateUserRequest;
+import com.worksphere.api.dto.UpdatePasswordRequest;
 import com.worksphere.api.dto.UpdateUserRoleRequest;
 import com.worksphere.api.model.User;
 import com.worksphere.api.service.UserService;
@@ -22,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * REST endpoints for listing, adding, removing, and managing user roles.
+ * REST endpoints for listing, adding, removing, and managing user roles and passwords.
  */
 @RestController
 @RequestMapping("/api/users")
@@ -65,6 +66,20 @@ public class UserController {
         }
         User updated = userService.updateUserRole(id, request.getRole());
         return ResponseEntity.ok(updated);
+    }
+
+    @PatchMapping("/{id}/password")
+    public ResponseEntity<?> resetPassword(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Role", required = false) String requesterRole,
+            @Valid @RequestBody UpdatePasswordRequest request
+    ) {
+        if (requesterRole == null || !"ADMIN".equalsIgnoreCase(requesterRole.trim())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("status", 403, "error", "Forbidden", "message", "Only an Admin can reset passwords."));
+        }
+        userService.updateUserPassword(id, request.getPassword());
+        return ResponseEntity.ok(Map.of("status", 200, "message", "Password updated successfully."));
     }
 
     @DeleteMapping("/{id}")

@@ -1,5 +1,6 @@
 package com.worksphere.api.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -30,6 +31,10 @@ public class User {
     @Column(nullable = false, length = 100)
     private String team;
 
+    @JsonIgnore
+    @Column(length = 255)
+    private String passwordHash;
+
     public User() {
     }
 
@@ -39,6 +44,11 @@ public class User {
         this.email = email;
         this.role = role;
         this.team = team;
+    }
+
+    public User(Long id, String fullName, String email, String role, String team, String passwordHash) {
+        this(id, fullName, email, role, team);
+        this.passwordHash = passwordHash;
     }
 
     public Long getId() {
@@ -79,5 +89,13 @@ public class User {
 
     public void setTeam(String team) {
         this.team = team;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 }

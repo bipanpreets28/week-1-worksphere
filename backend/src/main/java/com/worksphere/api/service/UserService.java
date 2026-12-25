@@ -3,13 +3,15 @@ package com.worksphere.api.service;
 import com.worksphere.api.dto.CreateUserRequest;
 import com.worksphere.api.model.User;
 import com.worksphere.api.repository.UserRepository;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
- * PostgreSQL-backed user directory and role management service.
+ * PostgreSQL-backed user directory, authentication, and password/role management service.
  */
 @Service
 public class UserService {
@@ -17,6 +19,7 @@ public class UserService {
     private static final Set<String> ALLOWED_ROLES = Set.of("ADMIN", "MANAGER", "EMPLOYEE");
 
     private final UserRepository userRepository;
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
@@ -24,6 +27,19 @@ public class UserService {
 
     public List<User> getAllUsers() {
         return userRepository.findAllByOrderByIdAsc();
+    }
+
+    public Optional<User> authenticate(String email, String rawPassword) {
+        if (email == null || rawPassword == null) {
+            return Optional.empty();
+        }
+        return userRepository.findByEmailIgnoreCase(email.trim())
+                .filter(user -> user.getPasswordHash() != null
+                        && passwordEncoder.matches(rawPassword, user.getPasswordHash()));
+    }
+
+    public String hashPassword(String rawPassword) {
+        return passwordEncoder.encode(rawPassword);
     }
 
     public User createUser(CreateUserRequest request) {
@@ -44,7 +60,8 @@ public class UserService {
                 ? "Engineering"
                 : request.getTeam().trim();
 
-        User user = new User(null, request.getFullName().trim(), normalizedEmail, normalizedRole, team);
+        String hashed = passwordEncoder.encode(request.getPassword());
+        User user = new User(null, request.getFullName().trim(), normalizedEmail, normalizedRole, team, hashed);
         return userRepository.save(user);
     }
 
@@ -61,6 +78,16 @@ public class UserService {
                 .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userId));
 
         target.setRole(normalizedRole);
+        return userRepository.save(target);
+    }
+
+    public User updateUserPassword(Long userId, String newRawPassword) {
+        if (newRawPassword == null || newRawPassword.length() < 6) {
+            throw new IllegalArgumentException("Password must be at least 6 characters.");
+        }
+        User target = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userId));
+        target.setPasswordHash(passwordEncoder.encode(newRawPassword));
         return userRepository.save(target);
     }
 

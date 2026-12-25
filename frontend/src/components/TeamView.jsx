@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, ShieldCheck, UserMinus, UserPlus } from 'lucide-react';
+import { KeyRound, Lock, ShieldCheck, UserMinus, UserPlus } from 'lucide-react';
 
 const ROLE_STYLES = {
   ADMIN: 'bg-slate-900 text-white',
@@ -12,14 +12,18 @@ export default function TeamView({
   currentUser,
   onAddUser,
   onChangeUserRole,
+  onResetPassword,
   onRemoveUser,
 }) {
   const [showAddForm, setShowAddForm] = useState(false);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [team, setTeam] = useState('Engineering');
   const [role, setRole] = useState('EMPLOYEE');
   const [submitting, setSubmitting] = useState(false);
+  const [resetUserId, setResetUserId] = useState(null);
+  const [resetPasswordValue, setResetPasswordValue] = useState('');
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
 
@@ -35,6 +39,10 @@ export default function TeamView({
       setError('Please enter a valid email address.');
       return;
     }
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
     setError('');
     setFeedback('');
     setSubmitting(true);
@@ -42,12 +50,14 @@ export default function TeamView({
       const created = await onAddUser({
         fullName: fullName.trim(),
         email: email.trim(),
+        password,
         team: team.trim() || 'Engineering',
         role,
       });
-      setFeedback(`Added ${created.fullName} (${created.role}) to the workspace.`);
+      setFeedback(`Added ${created.fullName} (${created.role}) with their own password.`);
       setFullName('');
       setEmail('');
+      setPassword('');
       setTeam('Engineering');
       setRole('EMPLOYEE');
       setShowAddForm(false);
@@ -67,6 +77,24 @@ export default function TeamView({
       setFeedback(`Updated ${user.fullName}'s role to ${nextRole}.`);
     } catch (err) {
       setError(err.message || 'Failed to update role.');
+    }
+  };
+
+  const handleResetSave = async (member) => {
+    if (!isAdmin) return;
+    if (resetPasswordValue.length < 6) {
+      setError('New password must be at least 6 characters.');
+      return;
+    }
+    setFeedback('');
+    setError('');
+    try {
+      await onResetPassword(member.id, resetPasswordValue);
+      setFeedback(`Password updated for ${member.fullName}.`);
+      setResetUserId(null);
+      setResetPasswordValue('');
+    } catch (err) {
+      setError(err.message || 'Could not reset password.');
     }
   };
 
@@ -102,8 +130,8 @@ export default function TeamView({
           >
             {isAdmin ? <ShieldCheck className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
             {isAdmin
-              ? 'Admin Access: Add, change roles & remove'
-              : 'Read-Only: Only Admin can manage members'}
+              ? 'Admin Access: Add, change roles, reset passwords & remove'
+              : 'Read-Only: Only Admin can manage members & passwords'}
           </div>
 
           {isAdmin && (
@@ -136,7 +164,7 @@ export default function TeamView({
           className="bg-white rounded-xl border border-teal-200 p-4 sm:p-5 space-y-3 shadow-sm"
         >
           <h3 className="text-sm font-bold text-slate-900">Add New Team Member</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <input
               type="text"
               placeholder="Full name *"
@@ -149,6 +177,13 @@ export default function TeamView({
               placeholder="Work email *"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              className="px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+            />
+            <input
+              type="password"
+              placeholder="Password (min 6 chars) *"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className="px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
             <input
@@ -197,12 +232,14 @@ export default function TeamView({
                 <th className="px-5 py-3.5 font-semibold">Team</th>
                 <th className="px-5 py-3.5 font-semibold">Role</th>
                 {isAdmin && <th className="px-5 py-3.5 font-semibold">Change Role</th>}
+                {isAdmin && <th className="px-5 py-3.5 font-semibold">Password</th>}
                 {isAdmin && <th className="px-5 py-3.5 font-semibold">Remove</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {users.map((member) => {
                 const isSelf = member.id === currentUser.id;
+                const isResetting = resetUserId === member.id;
                 return (
                   <tr key={member.id} className="hover:bg-slate-50/70">
                     <td className="px-5 py-3.5 font-semibold text-slate-900">
@@ -234,6 +271,52 @@ export default function TeamView({
                           <option value="MANAGER">MANAGER</option>
                           <option value="EMPLOYEE">EMPLOYEE</option>
                         </select>
+                      </td>
+                    )}
+                    {isAdmin && (
+                      <td className="px-5 py-3.5">
+                        {isResetting ? (
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="password"
+                              placeholder="New pass (6+)"
+                              value={resetPasswordValue}
+                              onChange={(e) => setResetPasswordValue(e.target.value)}
+                              className="w-28 px-2 py-1 rounded border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleResetSave(member)}
+                              className="px-2 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold"
+                            >
+                              Save
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setResetUserId(null);
+                                setResetPasswordValue('');
+                              }}
+                              className="px-2 py-1 rounded border border-slate-300 text-xs text-slate-600"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setResetUserId(member.id);
+                              setResetPasswordValue('');
+                              setError('');
+                              setFeedback('');
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold"
+                          >
+                            <KeyRound className="w-3.5 h-3.5" />
+                            Reset
+                          </button>
+                        )}
                       </td>
                     )}
                     {isAdmin && (

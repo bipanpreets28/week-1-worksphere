@@ -101,6 +101,7 @@ class TaskControllerTest {
                 {
                   "fullName": "Neha Joshi",
                   "email": "neha@worksphere.io",
+                  "password": "Neha@789",
                   "role": "EMPLOYEE",
                   "team": "Design"
                 }
@@ -119,6 +120,35 @@ class TaskControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.email").value("neha@worksphere.io"))
                 .andExpect(jsonPath("$.role").value("EMPLOYEE"));
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"neha@worksphere.io\",\"password\":\"WrongPass\"}"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"neha@worksphere.io\",\"password\":\"Neha@789\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fullName").value("Neha Joshi"));
+
+        mockMvc.perform(patch("/api/users/3/password")
+                        .header("X-User-Role", "MANAGER")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"password\":\"Reset@999\"}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(patch("/api/users/3/password")
+                        .header("X-User-Role", "ADMIN")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"password\":\"Reset@999\"}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"rohan@worksphere.io\",\"password\":\"Reset@999\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("rohan@worksphere.io"));
     }
 
     @Test

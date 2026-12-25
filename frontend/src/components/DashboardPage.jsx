@@ -65,6 +65,7 @@ export default function DashboardPage({
   onDeleteTask,
   onAddUser,
   onChangeUserRole,
+  onResetPassword,
   onRemoveUser,
   onCreateProject,
   onUpdateProjectStatus,
@@ -471,6 +472,7 @@ export default function DashboardPage({
               currentUser={currentUser}
               onAddUser={onAddUser}
               onChangeUserRole={onChangeUserRole}
+              onResetPassword={onResetPassword}
               onRemoveUser={onRemoveUser}
             />
           )}
