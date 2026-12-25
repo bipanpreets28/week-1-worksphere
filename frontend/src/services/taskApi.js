@@ -18,10 +18,10 @@ async function requestWithTimeout(url, options = {}, timeoutMs = 2000) {
 
 export function fetchWorkspaceData() {
   return Promise.all([
-    requestWithTimeout(`${API_BASE_URL}/api/tasks`),
-    requestWithTimeout(`${API_BASE_URL}/api/users`),
-    requestWithTimeout(`${API_BASE_URL}/api/projects`),
-    requestWithTimeout(`${API_BASE_URL}/api/history`),
+    requestWithTimeout(`${API_BASE_URL}/api/tasks`, {}, 6000),
+    requestWithTimeout(`${API_BASE_URL}/api/users`, {}, 6000),
+    requestWithTimeout(`${API_BASE_URL}/api/projects`, {}, 6000),
+    requestWithTimeout(`${API_BASE_URL}/api/history`, {}, 6000),
   ]).then(([tasks, users, projects, history]) => ({ tasks, users, projects, history }));
 }
 
