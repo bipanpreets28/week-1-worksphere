@@ -1,20 +1,49 @@
 package com.worksphere.api.model;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.time.Instant;
 
 /**
  * Snapshot of a deleted task stored in History.
  */
+@Entity
+@Table(name = "deleted_tasks")
 public class DeletedTaskRecord {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long historyId;
+
     private Long id;
+
+    @Column(nullable = false, length = 200)
     private String title;
+
+    @Column(length = 1000)
     private String description;
+
+    @Column(length = 30)
     private String status;
+
+    @Column(length = 20)
     private String priority;
+
+    @Column(length = 120)
     private String assignee;
+
+    @Column(length = 150)
     private String project;
+
+    @Column(nullable = false, length = 120)
     private String deletedBy;
+
+    @Column(nullable = false)
     private Instant deletedAt;
 
     public DeletedTaskRecord() {
@@ -30,6 +59,10 @@ public class DeletedTaskRecord {
         this.project = task.getProject();
         this.deletedBy = deletedBy;
         this.deletedAt = deletedAt;
+    }
+
+    public Long getHistoryId() {
+        return historyId;
     }
 
     public Long getId() {

@@ -1,19 +1,44 @@
 package com.worksphere.api.model;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.time.Instant;
 
 /**
- * Represents a project task in WorkSphere.
+ * JPA entity representing a project task in WorkSphere.
  */
+@Entity
+@Table(name = "tasks")
 public class Task {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, length = 200)
     private String title;
+
+    @Column(length = 1000)
     private String description;
+
+    @Column(nullable = false, length = 30)
     private String status;
+
+    @Column(nullable = false, length = 20)
     private String priority;
+
+    @Column(nullable = false, length = 120)
     private String assignee;
+
+    @Column(nullable = false, length = 150)
     private String project;
+
+    @Column(nullable = false)
     private Instant createdAt;
 
     public Task() {

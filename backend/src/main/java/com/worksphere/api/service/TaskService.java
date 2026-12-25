@@ -3,16 +3,16 @@ package com.worksphere.api.service;
 import com.worksphere.api.dto.CreateTaskRequest;
 import com.worksphere.api.model.DeletedTaskRecord;
 import com.worksphere.api.model.Task;
+import com.worksphere.api.repository.TaskRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * In-memory task service for WorkSphere REST APIs.
+ * PostgreSQL-backed task service for WorkSphere REST APIs.
  */
 @Service
 public class TaskService {
@@ -20,80 +20,16 @@ public class TaskService {
     private static final Set<String> ALLOWED_STATUSES = Set.of("TO_DO", "IN_PROGRESS", "DONE");
     private static final Set<String> ALLOWED_PRIORITIES = Set.of("LOW", "MEDIUM", "HIGH");
 
-    private final List<Task> tasks = new CopyOnWriteArrayList<>();
-    private final AtomicLong idGenerator = new AtomicLong(0);
+    private final TaskRepository taskRepository;
     private final HistoryService historyService;
 
-    public TaskService(HistoryService historyService) {
+    public TaskService(TaskRepository taskRepository, HistoryService historyService) {
+        this.taskRepository = taskRepository;
         this.historyService = historyService;
-        seedInitialTasks();
-    }
-
-    private void seedInitialTasks() {
-        tasks.add(new Task(
-                idGenerator.incrementAndGet(),
-                "Design login page",
-                "Build responsive login screen with role-aware access.",
-                "TO_DO",
-                "HIGH",
-                "Rohan Verma",
-                "WorkSphere UI",
-                Instant.now()
-        ));
-        tasks.add(new Task(
-                idGenerator.incrementAndGet(),
-                "Write API specs",
-                "Document GET, POST, and PATCH /api/tasks contracts.",
-                "TO_DO",
-                "MEDIUM",
-                "Sneha Kapoor",
-                "Core Backend API",
-                Instant.now()
-        ));
-        tasks.add(new Task(
-                idGenerator.incrementAndGet(),
-                "Task API",
-                "Implement Spring Boot task endpoints with proper status codes.",
-                "IN_PROGRESS",
-                "HIGH",
-                "Sneha Kapoor",
-                "Core Backend API",
-                Instant.now()
-        ));
-        tasks.add(new Task(
-                idGenerator.incrementAndGet(),
-                "Role access rules",
-                "Enforce Admin-only role changes and Manager task assignment.",
-                "IN_PROGRESS",
-                "MEDIUM",
-                "Kabir Nair",
-                "Enterprise Security",
-                Instant.now()
-        ));
-        tasks.add(new Task(
-                idGenerator.incrementAndGet(),
-                "Database design",
-                "Create ER diagram covering users, roles, teams, projects, and tasks.",
-                "DONE",
-                "MEDIUM",
-                "Aarav Mehta",
-                "Database Architecture",
-                Instant.now()
-        ));
-        tasks.add(new Task(
-                idGenerator.incrementAndGet(),
-                "GitHub setup",
-                "Initialize repository with README, .gitignore, and structured commits.",
-                "DONE",
-                "LOW",
-                "Rohan Verma",
-                "WorkSphere UI",
-                Instant.now()
-        ));
     }
 
     public List<Task> getAllTasks() {
-        return List.copyOf(tasks);
+        return taskRepository.findAllByOrderByIdAsc();
     }
 
     public Task createTask(CreateTaskRequest request) {
@@ -101,7 +37,7 @@ public class TaskService {
         String normalizedPriority = normalizeEnumValue(request.getPriority(), "MEDIUM", ALLOWED_PRIORITIES, "priority");
 
         Task task = new Task(
-                idGenerator.incrementAndGet(),
+                null,
                 request.getTitle().trim(),
                 request.getDescription() == null ? "" : request.getDescription().trim(),
                 normalizedStatus,
@@ -114,8 +50,7 @@ public class TaskService {
                         : request.getProject().trim(),
                 Instant.now()
         );
-        tasks.add(task);
-        return task;
+        return taskRepository.save(task);
     }
 
     public Task updateTaskStatus(Long id, String rawStatus) {
@@ -123,21 +58,19 @@ public class TaskService {
         if (normalizedStatus == null) {
             throw new IllegalArgumentException("Status is required");
         }
-        Task target = tasks.stream()
-                .filter(t -> t.getId().equals(id))
-                .findFirst()
+        Task target = taskRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Task not found with id: " + id));
         target.setStatus(normalizedStatus);
-        return target;
+        return taskRepository.save(target);
     }
 
+    @Transactional
     public DeletedTaskRecord deleteTask(Long id, String deletedBy) {
-        Task target = tasks.stream()
-                .filter(t -> t.getId().equals(id))
-                .findFirst()
+        Task target = taskRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Task not found with id: " + id));
-        tasks.remove(target);
-        return historyService.recordDeletedTask(target, deletedBy);
+        DeletedTaskRecord record = historyService.recordDeletedTask(target, deletedBy);
+        taskRepository.delete(target);
+        return record;
     }
 
     private String normalizeEnumValue(String rawValue, String defaultValue, Set<String> allowed, String fieldName) {
