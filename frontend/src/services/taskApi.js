@@ -1,6 +1,6 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
 
-async function requestWithTimeout(url, options = {}, timeoutMs = 2000) {
+async function requestWithTimeout(url, options = {}, timeoutMs = 6000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -14,6 +14,12 @@ async function requestWithTimeout(url, options = {}, timeoutMs = 2000) {
       throw err;
     }
     return data;
+  } catch (err) {
+    if (err.isHttpError) throw err;
+    if (err.name === 'AbortError') {
+      throw new Error('Request timed out. Please check that the backend server is running.');
+    }
+    throw new Error('Cannot reach backend at ' + API_BASE_URL + '. Please restart/start the Spring Boot server.');
   } finally {
     clearTimeout(timer);
   }
