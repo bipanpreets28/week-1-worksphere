@@ -39,7 +39,7 @@ export default function LoginPage({ onLogin, theme, onToggleTheme }) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-teal-50/30 to-indigo-50/40 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex items-center justify-center p-4 sm:p-6 relative transition-colors">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-teal-50/40 to-slate-200 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex items-center justify-center p-4 sm:p-6 relative transition-colors">
       {/* Theme Toggle */}
       <button
         type="button"
@@ -47,15 +47,15 @@ export default function LoginPage({ onLogin, theme, onToggleTheme }) {
         aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
         className="absolute top-5 right-5 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-white dark:hover:bg-slate-800 transition-colors"
       >
-        {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-600" />}
+        {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-700" />}
         <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
       </button>
 
       <div className="w-full max-w-4xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl shadow-slate-900/10 dark:shadow-black/40 overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-slate-200/80 dark:border-slate-800">
         {/* Left Visual Panel */}
-        <div className="lg:col-span-5 bg-gradient-to-br from-slate-900 via-indigo-950 to-teal-950 text-white p-8 flex flex-col justify-between relative overflow-hidden">
+        <div className="lg:col-span-5 bg-gradient-to-br from-slate-900 via-slate-900 to-teal-950 text-white p-8 flex flex-col justify-between relative overflow-hidden">
           <div className="absolute -right-16 -top-16 w-60 h-60 rounded-full bg-teal-400/15 blur-2xl pointer-events-none" />
-          <div className="absolute -left-16 -bottom-20 w-60 h-60 rounded-full bg-indigo-400/15 blur-2xl pointer-events-none" />
+          <div className="absolute -left-16 -bottom-20 w-60 h-60 rounded-full bg-emerald-400/15 blur-2xl pointer-events-none" />
 
           <div className="relative z-10">
             <div className="flex items-center gap-2.5 mb-10">
@@ -79,7 +79,7 @@ export default function LoginPage({ onLogin, theme, onToggleTheme }) {
             </span>
             <div className="grid grid-cols-3 gap-2">
               <div className="rounded-xl bg-slate-800/80 border border-white/10 p-2.5 text-center">
-                <span className="block text-[10px] text-indigo-300">To Do</span>
+                <span className="block text-[10px] text-sky-300">To Do</span>
                 <span className="text-xs font-semibold text-white">Prioritize</span>
               </div>
               <div className="rounded-xl bg-slate-800/80 border border-white/10 p-2.5 text-center">

@@ -32,7 +32,7 @@ export default function ReportsView({ tasks, users, projects }) {
         </div>
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase">To Do</p>
-          <p className="text-3xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">{toDo}</p>
+          <p className="text-3xl font-bold text-sky-700 dark:text-sky-400 mt-1">{toDo}</p>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Queued for execution</p>
         </div>
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">

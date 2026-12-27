@@ -37,7 +37,7 @@ const NAV_ICONS = {
 };
 
 const ROLE_BADGE_STYLES = {
-  ADMIN: 'bg-indigo-600 text-white',
+  ADMIN: 'bg-slate-800 dark:bg-slate-700 text-white',
   MANAGER: 'bg-teal-700 text-white',
   EMPLOYEE: 'bg-amber-600 text-white',
 };
@@ -49,7 +49,7 @@ const PRIORITY_STYLES = {
 };
 
 const COLUMN_ACCENTS = {
-  TO_DO: 'border-t-indigo-500',
+  TO_DO: 'border-t-sky-600',
   IN_PROGRESS: 'border-t-amber-500',
   DONE: 'border-t-emerald-500',
 };
@@ -279,7 +279,7 @@ export default function DashboardPage({
               {theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-amber-400" />
               ) : (
-                <Moon className="w-4 h-4 text-indigo-600" />
+                <Moon className="w-4 h-4 text-slate-700" />
               )}
             </button>
 
@@ -329,7 +329,7 @@ export default function DashboardPage({
                     <button
                       type="button"
                       onClick={() => setActiveNav('tasks')}
-                      className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold"
+                      className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-sky-700 dark:hover:bg-sky-800 text-white text-xs font-semibold"
                     >
                       + Assign Task
                     </button>
@@ -351,7 +351,7 @@ export default function DashboardPage({
                 <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
                   <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Projects</p>
                   <div className="mt-2 flex items-baseline justify-between">
-                    <span className="text-3xl font-bold text-indigo-600 dark:text-indigo-400">
+                    <span className="text-3xl font-bold text-sky-700 dark:text-sky-400">
                       {projects.length}
                     </span>
                     <span className="text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">
@@ -480,7 +480,7 @@ export default function DashboardPage({
                                     {task.assignee}
                                     {task.dueDate ? ` • Due ${task.dueDate}` : ''}
                                   </span>
-                                  <span className="w-6 h-6 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+                                  <span className="w-6 h-6 rounded-full bg-slate-800 dark:bg-slate-700 text-white text-[10px] font-bold flex items-center justify-center shrink-0">
                                     {toInitials(task.assignee)}
                                   </span>
                                 </div>

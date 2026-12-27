@@ -8,7 +8,7 @@ const STATUS_LABELS = {
 };
 
 const STATUS_STYLES = {
-  TO_DO: 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300',
+  TO_DO: 'bg-sky-50 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300',
   IN_PROGRESS: 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300',
   DONE: 'bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300',
 };

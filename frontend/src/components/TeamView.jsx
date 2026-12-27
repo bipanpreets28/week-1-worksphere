@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { KeyRound, Lock, ShieldCheck, UserMinus, UserPlus } from 'lucide-react';
 
 const ROLE_STYLES = {
-  ADMIN: 'bg-indigo-600 text-white',
+  ADMIN: 'bg-slate-800 dark:bg-slate-700 text-white',
   MANAGER: 'bg-teal-700 text-white',
   EMPLOYEE: 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300',
 };
