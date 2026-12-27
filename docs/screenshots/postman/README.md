@@ -1,7 +1,9 @@
-# Postman Screenshots
+# Postman API Test Screenshots
 
-Save your Postman API test screenshots in this folder (for example):
+Proof of testing the Spring Boot REST API (`/api/tasks`) in Postman:
 
-- `get-tasks-200.png` — `GET /api/tasks` returning `200 OK`
-- `post-task-201.png` — `POST /api/tasks` returning `201 Created`
-- `post-task-400.png` — `POST /api/tasks` with blank title returning `400 Bad Request`
+## 1. `GET /api/tasks` (`200 OK`)
+![GET /api/tasks returning 200 OK](get-tasks-200.jpg)
+
+## 2. `POST /api/tasks` (`201 Created`)
+![POST /api/tasks returning 201 Created](post-tasks-201.jpg)
