@@ -24,13 +24,76 @@ import {
   updateUserRoleInApi,
 } from './services/taskApi';
 
+const SESSION_STORAGE_KEY = 'worksphere_session_user';
+const THEME_STORAGE_KEY = 'worksphere_theme';
+
+function loadSavedUser() {
+  try {
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSessionUser(user) {
+  try {
+    if (!user) {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      return;
+    }
+    const { demoPassword, ...safeUser } = user;
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(safeUser));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function loadSavedTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch {
+    // Ignore storage read errors
+  }
+  return 'light';
+}
+
 export default function App() {
   const [users, setUsers] = useState(INITIAL_USERS);
   const [projects, setProjects] = useState(INITIAL_PROJECTS);
   const [tasks, setTasks] = useState(INITIAL_TASKS);
   const [history, setHistory] = useState({ tasks: [], projects: [] });
   const [apiConnected, setApiConnected] = useState(false);
-  const [currentUser, setCurrentUser] = useState(null);
+  const [currentUser, setCurrentUser] = useState(loadSavedUser);
+  const [theme, setTheme] = useState(loadSavedTheme);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
+  const setAndPersistUser = (userOrUpdater) => {
+    setCurrentUser((prev) => {
+      const next =
+        typeof userOrUpdater === 'function' ? userOrUpdater(prev) : userOrUpdater;
+      saveSessionUser(next);
+      return next;
+    });
+  };
 
   const syncWorkspaceFromApi = async () => {
     const data = await fetchWorkspaceData();
@@ -39,6 +102,13 @@ export default function App() {
     setProjects(data.projects);
     setHistory(data.history || { tasks: [], projects: [] });
     setApiConnected(true);
+    setAndPersistUser((prev) => {
+      if (!prev) return null;
+      const fresh = data.users.find(
+        (u) => u.email.toLowerCase() === prev.email.toLowerCase()
+      );
+      return fresh || null;
+    });
     return data;
   };
 
@@ -52,6 +122,13 @@ export default function App() {
         setProjects(data.projects);
         setHistory(data.history || { tasks: [], projects: [] });
         setApiConnected(true);
+        setAndPersistUser((prev) => {
+          if (!prev) return null;
+          const fresh = data.users.find(
+            (u) => u.email.toLowerCase() === prev.email.toLowerCase()
+          );
+          return fresh || null;
+        });
       })
       .catch(() => {
         if (!mounted) return;
@@ -154,7 +231,7 @@ export default function App() {
       const authenticated = await loginWithApi(email, password);
       setApiConnected(true);
       await syncWorkspaceFromApi();
-      setCurrentUser(authenticated);
+      setAndPersistUser(authenticated);
       return authenticated;
     } catch (err) {
       if (err.isHttpError) {
@@ -167,7 +244,7 @@ export default function App() {
       if (!matched || matched.demoPassword !== password) {
         throw new Error('Invalid email or password.');
       }
-      setCurrentUser(matched);
+      setAndPersistUser(matched);
       return matched;
     }
   };
@@ -191,13 +268,13 @@ export default function App() {
       await changeOwnPasswordInApi(currentUser.email, currentPassword, newPassword);
       return;
     }
-    if (currentUser.demoPassword !== currentPassword) {
+    const matchedUser = users.find((u) => u.id === currentUser.id);
+    if (!matchedUser || matchedUser.demoPassword !== currentPassword) {
       throw new Error('Current password is incorrect.');
     }
     setUsers((prev) =>
       prev.map((u) => (u.id === currentUser.id ? { ...u, demoPassword: newPassword } : u))
     );
-    setCurrentUser((prev) => ({ ...prev, demoPassword: newPassword }));
   };
 
   const handleRestoreTask = async (historyItem) => {
@@ -255,7 +332,7 @@ export default function App() {
       const updated = await updateUserRoleInApi(userId, nextRole, currentUser.role);
       setUsers((prev) => prev.map((u) => (u.id === userId ? updated : u)));
       if (currentUser.id === userId) {
-        setCurrentUser(updated);
+        setAndPersistUser(updated);
       }
       return;
     }
@@ -263,7 +340,7 @@ export default function App() {
       prev.map((u) => (u.id === userId ? { ...u, role: nextRole } : u))
     );
     if (currentUser.id === userId) {
-      setCurrentUser((prev) => ({ ...prev, role: nextRole }));
+      setAndPersistUser((prev) => ({ ...prev, role: nextRole }));
     }
   };
 
@@ -344,7 +421,7 @@ export default function App() {
   };
 
   if (!currentUser) {
-    return <LoginPage onLogin={handleLogin} />;
+    return <LoginPage onLogin={handleLogin} theme={theme} onToggleTheme={toggleTheme} />;
   }
 
   return (
@@ -355,8 +432,10 @@ export default function App() {
       tasks={tasks}
       history={history}
       apiConnected={apiConnected}
+      theme={theme}
+      onToggleTheme={toggleTheme}
       onRetryConnection={syncWorkspaceFromApi}
-      onLogout={() => setCurrentUser(null)}
+      onLogout={() => setAndPersistUser(null)}
       onCreateTask={handleCreateTask}
       onUpdateTaskStatus={handleUpdateTaskStatus}
       onDeleteTask={handleDeleteTask}
