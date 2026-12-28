@@ -110,10 +110,10 @@ export default function TasksView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+          <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
             {isEmployee ? 'My Assigned Tasks' : 'Task Management'}
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
             {canManageTasks
               ? 'Assign new tasks to a single person or everyone, update status, or delete tasks to History.'
               : 'View your assigned tasks and update progress to In Progress or Completed.'}
@@ -129,7 +129,7 @@ export default function TasksView({
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                 statusFilter === filter
                   ? 'bg-teal-700 text-white shadow-sm'
-                  : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  : 'bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-[#F4F4F5] dark:hover:bg-zinc-800'
               }`}
             >
               {filter === 'ALL' ? 'All' : STATUS_LABELS[filter]}
@@ -142,11 +142,11 @@ export default function TasksView({
       {canManageTasks && (
         <form
           onSubmit={handleAssignSubmit}
-          className="bg-white dark:bg-slate-900 rounded-xl border border-teal-200 dark:border-teal-800 p-5 shadow-sm space-y-4"
+          className="bg-white dark:bg-[#141417] rounded-xl border border-teal-200 dark:border-teal-800 p-5 shadow-sm space-y-4"
         >
           <div className="flex items-center gap-2">
             <UserCheck className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+            <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
               Assign Task (Starts in To Do)
             </h3>
           </div>
@@ -168,12 +168,12 @@ export default function TasksView({
               placeholder="Task title *"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="sm:col-span-2 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
             <select
               value={assignTarget}
               onChange={(e) => setAssignTarget(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
             >
               <option value="ALL_EMPLOYEES">
                 Everyone ({employees.length || users.length} employees)
@@ -187,7 +187,7 @@ export default function TasksView({
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
             >
               <option value="HIGH">High Priority</option>
               <option value="MEDIUM">Medium Priority</option>
@@ -199,7 +199,7 @@ export default function TasksView({
             <select
               value={project}
               onChange={(e) => setProject(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
             >
               {projects.map((p) => (
                 <option key={p.id} value={p.name}>
@@ -212,14 +212,14 @@ export default function TasksView({
               aria-label="Due date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
             <input
               type="text"
               placeholder="Task description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="sm:col-span-2 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
           </div>
 
@@ -237,10 +237,10 @@ export default function TasksView({
       )}
 
       {/* Task List Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div className="bg-white dark:bg-[#141417] rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 dark:text-slate-400">
+            <thead className="bg-[#F4F4F5] dark:bg-zinc-800/70 border-b border-zinc-200 dark:border-zinc-800 text-xs uppercase text-zinc-500 dark:text-zinc-400">
               <tr>
                 <th className="px-5 py-3.5 font-semibold">Task</th>
                 <th className="px-5 py-3.5 font-semibold">Project</th>
@@ -250,20 +250,20 @@ export default function TasksView({
                 <th className="px-5 py-3.5 font-semibold">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
               {visibleTasks.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-slate-500 dark:text-slate-400">
+                  <td colSpan={6} className="px-5 py-8 text-center text-zinc-500 dark:text-zinc-400">
                     No tasks found for this filter.
                   </td>
                 </tr>
               ) : (
                 visibleTasks.map((task) => (
-                  <tr key={task.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                  <tr key={task.id} className="hover:bg-[#F4F4F5]/70 dark:hover:bg-zinc-800/40">
                     <td className="px-5 py-3.5">
-                      <div className="font-semibold text-slate-900 dark:text-white">{task.title}</div>
+                      <div className="font-semibold text-zinc-900 dark:text-white">{task.title}</div>
                       {task.description && (
-                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{task.description}</div>
+                        <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{task.description}</div>
                       )}
                       {task.dueDate && (
                         <div className="text-[11px] text-teal-700 dark:text-teal-400 font-medium mt-0.5">
@@ -271,9 +271,9 @@ export default function TasksView({
                         </div>
                       )}
                     </td>
-                    <td className="px-5 py-3.5 text-slate-600 dark:text-slate-300">{task.project}</td>
-                    <td className="px-5 py-3.5 text-slate-700 dark:text-slate-200 font-medium">{task.assignee}</td>
-                    <td className="px-5 py-3.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <td className="px-5 py-3.5 text-zinc-600 dark:text-zinc-300">{task.project}</td>
+                    <td className="px-5 py-3.5 text-zinc-700 dark:text-zinc-200 font-medium">{task.assignee}</td>
+                    <td className="px-5 py-3.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                       {task.priority}
                     </td>
                     <td className="px-5 py-3.5">

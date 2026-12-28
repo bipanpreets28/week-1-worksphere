@@ -154,7 +154,7 @@ export const INITIAL_TASKS = [
 ];
 
 export const KANBAN_COLUMNS = [
-  { id: 'TO_DO', title: 'To Do', dotColor: 'bg-slate-500', badgeColor: 'bg-slate-200 text-slate-800' },
+  { id: 'TO_DO', title: 'To Do', dotColor: 'bg-[#F4F4F5]0', badgeColor: 'bg-zinc-200 text-zinc-800' },
   { id: 'IN_PROGRESS', title: 'In Progress', dotColor: 'bg-amber-500', badgeColor: 'bg-amber-100 text-amber-800' },
   { id: 'DONE', title: 'Completed', dotColor: 'bg-teal-600', badgeColor: 'bg-teal-100 text-teal-800' },
 ];

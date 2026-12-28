@@ -60,8 +60,8 @@ export default function ProjectsView({
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Projects</h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <h2 className="text-lg font-bold text-zinc-900 dark:text-white">Projects</h2>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
             {isAdmin
               ? 'Full access: create, complete, or delete any project.'
               : isManager
@@ -95,23 +95,23 @@ export default function ProjectsView({
       {showForm && canManageProjects && (
         <form
           onSubmit={handleSubmit}
-          className="bg-white dark:bg-slate-900 rounded-xl border border-teal-200 dark:border-teal-800 p-4 sm:p-5 space-y-3 shadow-sm"
+          className="bg-white dark:bg-[#141417] rounded-xl border border-teal-200 dark:border-teal-800 p-4 sm:p-5 space-y-3 shadow-sm"
         >
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white">Create New Project</h3>
+          <h3 className="text-sm font-bold text-zinc-900 dark:text-white">Create New Project</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
               type="text"
               placeholder="Project name *"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
             <input
               type="text"
               placeholder="Team (e.g. Frontend, Backend)"
               value={team}
               onChange={(e) => setTeam(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
           </div>
           <div className="flex flex-col sm:flex-row gap-3">
@@ -120,7 +120,7 @@ export default function ProjectsView({
               placeholder="Project description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="flex-1 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
             <button
               type="submit"
@@ -150,7 +150,7 @@ export default function ProjectsView({
           return (
             <div
               key={project.id}
-              className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4"
+              className="bg-white dark:bg-[#141417] rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
@@ -159,8 +159,8 @@ export default function ProjectsView({
                       <FolderKanban className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-slate-900 dark:text-white">{project.name}</h3>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">Lead: {project.lead}</p>
+                      <h3 className="font-bold text-zinc-900 dark:text-white">{project.name}</h3>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400">Lead: {project.lead}</p>
                     </div>
                   </div>
                   <span
@@ -171,11 +171,11 @@ export default function ProjectsView({
                     {project.status}
                   </span>
                 </div>
-                <p className="text-sm text-slate-600 dark:text-slate-300 mt-3">{project.description}</p>
+                <p className="text-sm text-zinc-600 dark:text-zinc-300 mt-3">{project.description}</p>
               </div>
 
-              <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <div className="space-y-3 pt-3 border-t border-zinc-100 dark:border-zinc-800">
+                <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
                   <span className="inline-flex items-center gap-1">
                     <Users className="w-3.5 h-3.5" />
                     {project.team}
@@ -184,7 +184,7 @@ export default function ProjectsView({
                     {doneCount}/{projectTasks.length} tasks completed ({pct}%)
                   </span>
                 </div>
-                <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
                   <div
                     className="h-full bg-gradient-to-r from-teal-600 to-emerald-500 rounded-full transition-all"
                     style={{ width: `${pct}%` }}
@@ -218,7 +218,7 @@ export default function ProjectsView({
                         Delete
                       </button>
                     ) : (
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-[11px] text-zinc-400">
                         Complete project to delete
                       </span>
                     )}
