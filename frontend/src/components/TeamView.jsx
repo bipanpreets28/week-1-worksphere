@@ -368,7 +368,7 @@ export default function TeamView({
                 ? 'Manager Access: Create teams, pick team leads, assign projects & share briefs'
                 : isAdmin
                 ? 'Admin View-Only: Inspect teams, leads, and briefs created by Managers'
-                : 'Reach out to teammates or download your team project brief'}
+                : 'Reach out to teammates and view your team project brief'}
             </div>
 
             {isManager && (
