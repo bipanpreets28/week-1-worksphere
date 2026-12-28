@@ -8,7 +8,6 @@ import {
   FolderKanban,
   History,
   KeyRound,
-  Layers,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -37,21 +36,21 @@ const NAV_ICONS = {
 };
 
 const ROLE_BADGE_STYLES = {
-  ADMIN: 'bg-zinc-800 dark:bg-zinc-700 text-white',
-  MANAGER: 'bg-teal-700 text-white',
-  EMPLOYEE: 'bg-amber-600 text-white',
+  ADMIN: 'bg-[#18181B] dark:bg-zinc-100 text-white dark:text-zinc-900',
+  MANAGER: 'bg-[#B45309] text-white',
+  EMPLOYEE: 'bg-[#0F766E] text-white',
 };
 
 const PRIORITY_STYLES = {
-  HIGH: 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800',
-  MEDIUM: 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800',
-  LOW: 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700',
+  HIGH: 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/80',
+  MEDIUM: 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/80',
+  LOW: 'bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300/80 dark:border-zinc-700',
 };
 
 const COLUMN_ACCENTS = {
-  TO_DO: 'border-t-sky-600',
-  IN_PROGRESS: 'border-t-amber-500',
-  DONE: 'border-t-emerald-500',
+  TO_DO: 'border-t-sky-600 dark:border-t-sky-500',
+  IN_PROGRESS: 'border-t-amber-600 dark:border-t-amber-500',
+  DONE: 'border-t-emerald-600 dark:border-t-emerald-500',
 };
 
 function toInitials(name) {
@@ -149,27 +148,36 @@ export default function DashboardPage({
       : 'Focus on your assigned sprint tasks and update progress cleanly.';
 
   return (
-    <div className="min-h-screen bg-[#F4F4F5] dark:bg-[#0B0B0D] flex flex-col lg:flex-row transition-colors">
+    <div className="min-h-screen bg-[#EFEFF1] dark:bg-[#0B0B0D] flex flex-col lg:flex-row transition-colors">
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 bg-zinc-900/50 z-30 lg:hidden"
+          className="fixed inset-0 bg-black/50 z-30 lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
 
-      {/* Sidebar */}
+      {/* Sidebar (matches Login Matte Obsidian Showcase) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#141417] dark:bg-[#141417] text-zinc-100 border-r border-zinc-800 flex flex-col justify-between transform transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#111113] text-zinc-100 border-r border-zinc-800/90 flex flex-col justify-between relative overflow-hidden transform transition-transform duration-200 lg:static lg:translate-x-0 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div>
-          <div className="h-16 px-5 flex items-center justify-between border-b border-zinc-800">
+        <div className="absolute -right-14 -top-10 w-52 h-1.5 rotate-[-38deg] bg-gradient-to-r from-transparent via-amber-400/20 to-transparent pointer-events-none" />
+        <div className="relative z-10">
+          <div className="h-16 px-5 flex items-center justify-between border-b border-zinc-800/90">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center shadow-sm">
-                <Layers className="w-4 h-4 text-white" />
+              <div className="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center relative shadow-sm">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="w-4 h-4 text-[#111113]"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M4 5l4.2 14h2.5L12 12.6 13.3 19h2.5L20 5h-2.8l-2.6 9.5L13.1 7h-2.2l-1.5 7.5L6.8 5H4z" />
+                </svg>
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-600 border-2 border-[#111113]" />
               </div>
-              <span className="font-bold text-lg tracking-tight">WorkSphere</span>
+              <span className="font-bold text-lg tracking-tight text-white">WorkSphere</span>
             </div>
             <button
               type="button"
@@ -181,7 +189,7 @@ export default function DashboardPage({
             </button>
           </div>
 
-          <nav className="p-4 space-y-1.5" aria-label="Main navigation">
+          <nav className="p-3.5 space-y-1.5" aria-label="Main navigation">
             {NAV_ITEMS.map((item) => {
               const Icon = NAV_ICONS[item.id];
               const isActive = activeNav === item.id;
@@ -190,14 +198,14 @@ export default function DashboardPage({
                   key={item.id}
                   type="button"
                   onClick={() => handleNavClick(item.id)}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
                     isActive
-                      ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-sm'
-                      : 'text-zinc-300 hover:bg-zinc-800 hover:text-white'
+                      ? 'bg-[#222226] text-white border border-zinc-700/70 shadow-sm'
+                      : 'text-zinc-400 hover:bg-[#1A1A1E] hover:text-zinc-100 border border-transparent'
                   }`}
                 >
                   <span className="flex items-center gap-3">
-                    <Icon className="w-4 h-4" />
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-amber-400' : 'text-zinc-400'}`} />
                     <span>{item.label}</span>
                   </span>
                   {item.id === 'team' && canManageTeam && pendingCount > 0 && (
@@ -207,7 +215,7 @@ export default function DashboardPage({
                   )}
                   {item.id === 'history' &&
                     (history.tasks.length > 0 || history.projects.length > 0) && (
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-zinc-700 text-zinc-100">
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-200 border border-zinc-700">
                         {history.tasks.length + history.projects.length}
                       </span>
                     )}
@@ -217,11 +225,11 @@ export default function DashboardPage({
           </nav>
         </div>
 
-        <div className="p-4 border-t border-zinc-800 space-y-2.5">
-          <div className="rounded-xl bg-zinc-800/80 p-3">
-            <p className="text-xs text-zinc-400">Signed in as</p>
+        <div className="relative z-10 p-4 border-t border-zinc-800/90 space-y-2.5">
+          <div className="rounded-xl bg-[#1C1C20] border border-zinc-800 p-3">
+            <p className="text-[11px] text-zinc-400">Signed in as</p>
             <p className="text-sm font-semibold text-white truncate">{currentUser.fullName}</p>
-            <p className="text-xs text-teal-300 font-medium">{currentUser.role}</p>
+            <p className="text-xs text-amber-400 font-semibold mt-0.5">{currentUser.role}</p>
           </div>
           <button
             type="button"
@@ -231,15 +239,15 @@ export default function DashboardPage({
               setPasswordErr('');
               setMobileMenuOpen(false);
             }}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-zinc-700 text-xs font-medium text-zinc-200 hover:bg-zinc-800 transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-zinc-800 bg-[#18181C] text-xs font-medium text-zinc-200 hover:bg-[#222226] transition-colors"
           >
-            <KeyRound className="w-3.5 h-3.5" />
+            <KeyRound className="w-3.5 h-3.5 text-amber-400" />
             Change Password
           </button>
           <button
             type="button"
             onClick={onLogout}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-zinc-700 text-sm text-zinc-200 hover:bg-zinc-800 transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-zinc-800 text-sm text-zinc-300 hover:bg-[#222226] hover:text-white transition-colors"
           >
             <LogOut className="w-4 h-4" />
             Sign Out
@@ -249,17 +257,17 @@ export default function DashboardPage({
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white dark:bg-[#141417] border-b border-zinc-200 dark:border-zinc-800 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-20 transition-colors">
+        <header className="h-16 bg-[#F7F7F9]/95 dark:bg-[#131316]/95 backdrop-blur border-b border-zinc-200/90 dark:border-zinc-800/90 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-20 transition-colors">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-[#F4F4F5] dark:hover:bg-zinc-800"
+              className="lg:hidden p-2 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-[#EAEAEF] dark:hover:bg-zinc-800"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <h1 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white capitalize">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-white capitalize">
               {activeNav}
             </h1>
             <span
@@ -280,7 +288,7 @@ export default function DashboardPage({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Filter tasks..."
-                  className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#F4F4F5] dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white dark:focus:bg-zinc-800"
+                  className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#EFEFF2] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600 focus:bg-white dark:focus:bg-[#222226]"
                 />
               </div>
             )}
@@ -290,7 +298,7 @@ export default function DashboardPage({
               onClick={onToggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-              className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-[#F4F4F5] dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+              className="p-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#EFEFF2] dark:bg-[#1C1C20] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200/70 dark:hover:bg-[#242429] transition-colors"
             >
               {theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-amber-400" />
@@ -300,7 +308,7 @@ export default function DashboardPage({
             </button>
 
             {apiConnected ? (
-              <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800">
+              <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-xs font-medium bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200/90 dark:border-emerald-800/70">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
                 API Connected
               </span>
@@ -309,7 +317,7 @@ export default function DashboardPage({
                 type="button"
                 onClick={() => onRetryConnection?.().catch(() => {})}
                 title="Click to reconnect to backend"
-                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60"
+                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-xs font-medium bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200/90 dark:border-amber-800/70 hover:bg-amber-100 dark:hover:bg-amber-900/60"
               >
                 <span className="w-2 h-2 rounded-full bg-amber-500" />
                 Local Preview (Retry API)
@@ -322,9 +330,9 @@ export default function DashboardPage({
           {activeNav === 'dashboard' && (
             <div className="space-y-6">
               {/* Role Context Banner */}
-              <div className="bg-white dark:bg-[#141417] rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm">
+              <div className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm">
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white">
+                  <h2 className="text-base sm:text-lg font-bold tracking-tight text-zinc-900 dark:text-white">
                     Welcome back, {currentUser.fullName}
                   </h2>
                   <p className="text-sm text-zinc-500 dark:text-zinc-400">{roleSummary}</p>
@@ -333,10 +341,10 @@ export default function DashboardPage({
                   <button
                     type="button"
                     onClick={() => setOnlyMyTasks((prev) => !prev)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
                       onlyMyTasks
-                        ? 'bg-teal-700 text-white border-teal-700'
-                        : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border-zinc-300 dark:border-zinc-700 hover:bg-[#F4F4F5] dark:hover:bg-zinc-700'
+                        ? 'bg-[#18181B] dark:bg-zinc-100 text-white dark:text-zinc-900 border-[#18181B] dark:border-zinc-100'
+                        : 'bg-[#EFEFF2] dark:bg-[#1E1E24] text-zinc-700 dark:text-zinc-200 border-zinc-300/80 dark:border-zinc-700/80 hover:bg-zinc-200/70 dark:hover:bg-[#26262E]'
                     }`}
                   >
                     {onlyMyTasks ? 'Showing: My Tasks' : 'Showing: All Tasks'}
@@ -345,7 +353,7 @@ export default function DashboardPage({
                     <button
                       type="button"
                       onClick={() => setActiveNav('tasks')}
-                      className="px-3 py-1.5 rounded-lg bg-[#141417] hover:bg-zinc-800 dark:bg-sky-700 dark:hover:bg-sky-800 text-white text-xs font-semibold"
+                      className="px-3.5 py-1.5 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-white text-xs font-semibold shadow-sm transition-colors"
                     >
                       + Assign Task
                     </button>
@@ -354,7 +362,7 @@ export default function DashboardPage({
                     <button
                       type="button"
                       onClick={() => setActiveNav('team')}
-                      className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold"
+                      className="px-3.5 py-1.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold shadow-sm transition-colors"
                     >
                       Manage Team
                     </button>
@@ -364,35 +372,35 @@ export default function DashboardPage({
 
               {/* KPI Cards */}
               <section aria-label="Key metrics" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="bg-white dark:bg-[#141417] rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-sm">
+                <div className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 p-5 shadow-sm">
                   <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Projects</p>
                   <div className="mt-2 flex items-baseline justify-between">
                     <span className="text-3xl font-bold text-sky-700 dark:text-sky-400">
                       {projects.length}
                     </span>
-                    <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-full">
+                    <span className="text-xs font-medium text-sky-800 dark:text-sky-300 bg-sky-100/80 dark:bg-sky-950/60 px-2.5 py-1 rounded-full">
                       {projects.filter((p) => p.status === 'ACTIVE').length} active
                     </span>
                   </div>
                 </div>
-                <div className="bg-white dark:bg-[#141417] rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-sm">
+                <div className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 p-5 shadow-sm">
                   <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Open tasks</p>
                   <div className="mt-2 flex items-baseline justify-between">
-                    <span className="text-3xl font-bold text-amber-600 dark:text-amber-400">
+                    <span className="text-3xl font-bold text-amber-700 dark:text-amber-400">
                       {toDoCount + inProgressCount}
                     </span>
-                    <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-full">
+                    <span className="text-xs font-medium text-amber-800 dark:text-amber-300 bg-amber-100/80 dark:bg-amber-950/60 px-2.5 py-1 rounded-full">
                       {inProgressCount} in progress
                     </span>
                   </div>
                 </div>
-                <div className="bg-white dark:bg-[#141417] rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-sm">
+                <div className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 p-5 shadow-sm">
                   <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Completed</p>
                   <div className="mt-2 flex items-baseline justify-between">
-                    <span className="text-3xl font-bold text-emerald-600 dark:text-emerald-400">
+                    <span className="text-3xl font-bold text-emerald-700 dark:text-emerald-400">
                       {doneCount}
                     </span>
-                    <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-full">
+                    <span className="text-xs font-medium text-emerald-800 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-950/60 px-2.5 py-1 rounded-full">
                       Done column
                     </span>
                   </div>
@@ -430,12 +438,12 @@ export default function DashboardPage({
                             setDraggedTaskId(null);
                           }
                         }}
-                        className={`rounded-xl border border-t-4 ${
+                        className={`rounded-2xl border border-t-4 ${
                           COLUMN_ACCENTS[column.id] || 'border-t-zinc-400'
                         } p-3.5 flex flex-col gap-3 transition-colors ${
                           isDropTarget
-                            ? 'bg-teal-50 dark:bg-teal-950/40 border-teal-400 dark:border-teal-600'
-                            : 'bg-zinc-100/90 dark:bg-zinc-900/70 border-zinc-200 dark:border-zinc-800'
+                            ? 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-400 dark:border-amber-600'
+                            : 'bg-[#E5E5EA]/70 dark:bg-[#121215] border-zinc-200/90 dark:border-zinc-800/90'
                         }`}
                       >
                         <div className="flex items-center justify-between px-1">
@@ -454,7 +462,7 @@ export default function DashboardPage({
 
                         <div className="space-y-2.5">
                           {colTasks.length === 0 ? (
-                            <div className="bg-white/70 dark:bg-zinc-900/60 border border-dashed border-zinc-300 dark:border-zinc-700 rounded-lg p-4 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                            <div className="bg-[#F7F7F9]/80 dark:bg-[#16161A]/60 border border-dashed border-zinc-300 dark:border-zinc-700 rounded-xl p-4 text-center text-xs text-zinc-500 dark:text-zinc-400">
                               Drop or move tasks to {column.title}.
                             </div>
                           ) : (
@@ -467,14 +475,14 @@ export default function DashboardPage({
                                   setDraggedTaskId(null);
                                   setDragOverColumn(null);
                                 }}
-                                className="bg-white dark:bg-[#141417] rounded-lg border border-zinc-200 dark:border-zinc-800 p-3.5 shadow-sm hover:border-teal-400 dark:hover:border-teal-500 hover:shadow transition-all cursor-grab active:cursor-grabbing"
+                                className="bg-[#F7F7F9] dark:bg-[#18181D] rounded-xl border border-zinc-200/90 dark:border-zinc-800 p-3.5 shadow-sm hover:border-amber-500/70 dark:hover:border-amber-500/60 hover:shadow transition-all cursor-grab active:cursor-grabbing"
                               >
                                 <div className="flex items-center justify-between gap-2 mb-2">
                                   <span className="text-[11px] font-semibold text-zinc-400 dark:text-zinc-500">
                                     WS-{task.id} • {task.project || 'WorkSphere'}
                                   </span>
                                   <span
-                                    className={`text-[11px] font-semibold px-2 py-0.5 rounded border ${
+                                    className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${
                                       PRIORITY_STYLES[task.priority] || PRIORITY_STYLES.MEDIUM
                                     }`}
                                   >
@@ -490,13 +498,13 @@ export default function DashboardPage({
                                   </p>
                                 )}
 
-                                <div className="mt-3 pt-2.5 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-2">
+                                <div className="mt-3 pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between gap-2">
                                   <span className="inline-flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
                                     <Calendar className="w-3.5 h-3.5" />
                                     {task.assignee}
                                     {task.dueDate ? ` • Due ${task.dueDate}` : ''}
                                   </span>
-                                  <span className="w-6 h-6 rounded-full bg-zinc-800 dark:bg-zinc-700 text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+                                  <span className="w-6 h-6 rounded-full bg-[#18181B] dark:bg-zinc-700 text-amber-300 text-[10px] font-bold flex items-center justify-center shrink-0">
                                     {toInitials(task.assignee)}
                                   </span>
                                 </div>
@@ -507,7 +515,7 @@ export default function DashboardPage({
                                     <button
                                       type="button"
                                       onClick={() => onUpdateTaskStatus(task.id, 'TO_DO')}
-                                      className="inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-200 dark:border-zinc-700 bg-[#F4F4F5] dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-[11px] font-semibold"
+                                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-sky-200 dark:border-sky-800/80 bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-800 dark:text-sky-300 text-[11px] font-semibold"
                                     >
                                       <RotateCcw className="w-3 h-3" />
                                       To Do
@@ -517,7 +525,7 @@ export default function DashboardPage({
                                     <button
                                       type="button"
                                       onClick={() => onUpdateTaskStatus(task.id, 'IN_PROGRESS')}
-                                      className="inline-flex items-center gap-1 px-2 py-1 rounded border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 text-[11px] font-semibold"
+                                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-amber-200 dark:border-amber-800/80 bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 text-[11px] font-semibold"
                                     >
                                       <Clock className="w-3 h-3" />
                                       In Progress
@@ -527,7 +535,7 @@ export default function DashboardPage({
                                     <button
                                       type="button"
                                       onClick={() => onUpdateTaskStatus(task.id, 'DONE')}
-                                      className="inline-flex items-center gap-1 px-2 py-1 rounded border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-teal-800 dark:text-teal-300 text-[11px] font-semibold"
+                                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800/80 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold"
                                     >
                                       <CheckCircle2 className="w-3 h-3" />
                                       Completed
@@ -537,7 +545,7 @@ export default function DashboardPage({
                                     <button
                                       type="button"
                                       onClick={() => onDeleteTask(task.id)}
-                                      className="inline-flex items-center gap-1 px-2 py-1 rounded border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-[11px] font-semibold ml-auto"
+                                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-rose-200 dark:border-rose-800/80 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-[11px] font-semibold ml-auto"
                                     >
                                       <Trash2 className="w-3 h-3" />
                                       Delete
@@ -632,7 +640,7 @@ export default function DashboardPage({
                 setPasswordErr(err.message || 'Could not update password.');
               }
             }}
-            className="w-full max-w-sm bg-white dark:bg-[#141417] rounded-2xl border border-zinc-200 dark:border-zinc-800 p-6 shadow-xl space-y-4"
+            className="w-full max-w-sm bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-zinc-200/90 dark:border-zinc-800 p-6 shadow-xl space-y-4"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-zinc-900 dark:text-white">Change My Password</h3>
@@ -645,12 +653,12 @@ export default function DashboardPage({
               </button>
             </div>
             {passwordErr && (
-              <p className="text-xs text-red-600 dark:text-rose-300 bg-red-50 dark:bg-rose-950/60 border border-red-200 dark:border-rose-800 px-3 py-2 rounded-lg">
+              <p className="text-xs text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 px-3 py-2 rounded-xl">
                 {passwordErr}
               </p>
             )}
             {passwordMsg && (
-              <p className="text-xs text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 px-3 py-2 rounded-lg">
+              <p className="text-xs text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-3 py-2 rounded-xl">
                 {passwordMsg}
               </p>
             )}
@@ -660,27 +668,27 @@ export default function DashboardPage({
                 placeholder="Current password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="w-full px-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
               />
               <input
                 type="password"
                 placeholder="New password (min 6 chars)"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="w-full px-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
               />
             </div>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowPasswordModal(false)}
-                className="px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                className="px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-300"
               >
                 Close
               </button>
               <button
                 type="submit"
-                className="px-4 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold"
+                className="px-4 py-1.5 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-white text-xs font-semibold"
               >
                 Update Password
               </button>

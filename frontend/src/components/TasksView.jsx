@@ -10,7 +10,7 @@ const STATUS_LABELS = {
 const STATUS_STYLES = {
   TO_DO: 'bg-sky-50 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300',
   IN_PROGRESS: 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300',
-  DONE: 'bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300',
+  DONE: 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300',
 };
 
 export default function TasksView({
@@ -126,10 +126,10 @@ export default function TasksView({
               key={filter}
               type="button"
               onClick={() => setStatusFilter(filter)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                 statusFilter === filter
-                  ? 'bg-teal-700 text-white shadow-sm'
-                  : 'bg-white dark:bg-[#141417] border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-[#F4F4F5] dark:hover:bg-zinc-800'
+                  ? 'bg-[#18181B] dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-sm'
+                  : 'bg-[#F7F7F9] dark:bg-[#16161A] border border-zinc-200/90 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-[#EAEAEF] dark:hover:bg-[#1E1E24]'
               }`}
             >
               {filter === 'ALL' ? 'All' : STATUS_LABELS[filter]}
@@ -142,22 +142,22 @@ export default function TasksView({
       {canManageTasks && (
         <form
           onSubmit={handleAssignSubmit}
-          className="bg-white dark:bg-[#141417] rounded-xl border border-teal-200 dark:border-teal-800 p-5 shadow-sm space-y-4"
+          className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-amber-300/70 dark:border-amber-800/70 p-5 shadow-sm space-y-4"
         >
           <div className="flex items-center gap-2">
-            <UserCheck className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+            <UserCheck className="w-4 h-4 text-[#B45309] dark:text-amber-400" />
             <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
               Assign Task (Starts in To Do)
             </h3>
           </div>
 
           {error && (
-            <p className="text-xs text-red-600 dark:text-rose-300 bg-red-50 dark:bg-rose-950/60 border border-red-200 dark:border-rose-800 px-3 py-2 rounded-lg">
+            <p className="text-xs text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 px-3 py-2 rounded-xl">
               {error}
             </p>
           )}
           {feedback && (
-            <p className="text-xs text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 px-3 py-2 rounded-lg">
+            <p className="text-xs text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-3 py-2 rounded-xl">
               {feedback}
             </p>
           )}
@@ -168,12 +168,12 @@ export default function TasksView({
               placeholder="Task title *"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="sm:col-span-2 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="sm:col-span-2 px-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
             />
             <select
               value={assignTarget}
               onChange={(e) => setAssignTarget(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="px-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
             >
               <option value="ALL_EMPLOYEES">
                 Everyone ({employees.length || users.length} employees)
@@ -187,7 +187,7 @@ export default function TasksView({
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="px-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
             >
               <option value="HIGH">High Priority</option>
               <option value="MEDIUM">Medium Priority</option>
@@ -199,7 +199,7 @@ export default function TasksView({
             <select
               value={project}
               onChange={(e) => setProject(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="px-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
             >
               {projects.map((p) => (
                 <option key={p.id} value={p.name}>
@@ -212,14 +212,14 @@ export default function TasksView({
               aria-label="Due date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="px-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
             />
             <input
               type="text"
               placeholder="Task description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="sm:col-span-2 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="sm:col-span-2 px-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
             />
           </div>
 
@@ -227,7 +227,7 @@ export default function TasksView({
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-sm font-semibold shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#B45309] hover:bg-[#92400E] disabled:opacity-60 text-white text-sm font-semibold shadow-sm"
             >
               <Plus className="w-4 h-4" />
               {submitting ? 'Assigning...' : 'Assign Task'}
@@ -237,10 +237,10 @@ export default function TasksView({
       )}
 
       {/* Task List Table */}
-      <div className="bg-white dark:bg-[#141417] rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+      <div className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#F4F4F5] dark:bg-zinc-800/70 border-b border-zinc-200 dark:border-zinc-800 text-xs uppercase text-zinc-500 dark:text-zinc-400">
+            <thead className="bg-[#EFEFF2] dark:bg-[#1C1C20] border-b border-zinc-200 dark:border-zinc-800 text-xs uppercase text-zinc-500 dark:text-zinc-400">
               <tr>
                 <th className="px-5 py-3.5 font-semibold">Task</th>
                 <th className="px-5 py-3.5 font-semibold">Project</th>
@@ -266,7 +266,7 @@ export default function TasksView({
                         <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{task.description}</div>
                       )}
                       {task.dueDate && (
-                        <div className="text-[11px] text-teal-700 dark:text-teal-400 font-medium mt-0.5">
+                        <div className="text-[11px] text-[#B45309] dark:text-amber-400 font-medium mt-0.5">
                           Due: {task.dueDate}
                         </div>
                       )}
@@ -301,7 +301,7 @@ export default function TasksView({
                           <button
                             type="button"
                             onClick={() => onUpdateStatus(task.id, 'DONE')}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-teal-300 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-teal-800 dark:text-teal-300 text-xs font-semibold"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold"
                           >
                             <CheckCircle2 className="w-3 h-3" />
                             Completed

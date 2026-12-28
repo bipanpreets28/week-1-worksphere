@@ -104,7 +104,7 @@ export default function LoginPage({ onLogin, onRegister, theme, onToggleTheme })
           <div className="max-w-sm w-full mx-auto">
             {/* Brand Mark */}
             <div className="flex items-center gap-2.5 mb-7">
-              <div className="w-8 h-8 rounded-lg bg-[#18181B] dark:bg-zinc-100 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-[#18181B] dark:bg-zinc-100 flex items-center justify-center relative">
                 <svg
                   viewBox="0 0 24 24"
                   className="w-4 h-4 text-white dark:text-zinc-900"
@@ -113,6 +113,7 @@ export default function LoginPage({ onLogin, onRegister, theme, onToggleTheme })
                 >
                   <path d="M4 5l4.2 14h2.5L12 12.6 13.3 19h2.5L20 5h-2.8l-2.6 9.5L13.1 7h-2.2l-1.5 7.5L6.8 5H4z" />
                 </svg>
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-600 border-2 border-[#F5F5F7] dark:border-[#131316]" />
               </div>
               <span className="font-bold text-base tracking-tight text-zinc-900 dark:text-zinc-100">
                 WorkSphere
@@ -291,8 +292,8 @@ export default function LoginPage({ onLogin, onRegister, theme, onToggleTheme })
 
         {/* Right Matte Obsidian Architectural Card (Arcana-inspired, zero purple) */}
         <div className="lg:col-span-6 rounded-2xl bg-[#111113] border border-zinc-800/90 text-zinc-100 p-7 sm:p-9 flex flex-col justify-between relative overflow-hidden min-h-[420px]">
-          {/* Subtle diagonal metallic light lines (no purple/neon) */}
-          <div className="absolute -right-12 -top-12 w-72 h-2 rotate-[-38deg] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
+          {/* Subtle diagonal metallic warm-bronze light lines */}
+          <div className="absolute -right-12 -top-12 w-72 h-2 rotate-[-38deg] bg-gradient-to-r from-transparent via-amber-400/20 to-transparent pointer-events-none" />
           <div className="absolute right-10 top-10 w-56 h-[1px] rotate-[-38deg] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
 
           {/* Geometric Emblem */}
@@ -305,13 +306,15 @@ export default function LoginPage({ onLogin, onRegister, theme, onToggleTheme })
             >
               <path d="M12 12h18l16 48 14-36h16L62 76H40L12 12z" fill="#2A2A2E" />
               <path d="M60 24h16l14 36 16-48h14L96 76H74L60 24z" fill="#1F1F23" />
-              <polygon points="56,56 64,56 60,46" fill="#52525B" />
+              <polygon points="55,58 65,58 60,45" fill="#C87A35" fillOpacity="0.85" />
             </svg>
           </div>
 
           <div className="relative z-10 space-y-5">
             <div>
-              <span className="text-xs font-medium text-zinc-400">WorkSphere</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-amber-400/90">
+                WorkSphere
+              </span>
               <h2 className="text-2xl sm:text-[26px] font-bold tracking-tight text-white mt-1">
                 Welcome to WorkSphere
               </h2>
@@ -340,15 +343,20 @@ export default function LoginPage({ onLogin, onRegister, theme, onToggleTheme })
 
               <div className="flex items-center justify-end pt-1">
                 <div className="flex -space-x-2">
-                  {['AM', 'PS', 'RV', 'SK'].map((initials) => (
+                  {[
+                    { initials: 'AM', bg: 'bg-[#B45309]' },
+                    { initials: 'PS', bg: 'bg-[#0F766E]' },
+                    { initials: 'RV', bg: 'bg-[#0369A1]' },
+                    { initials: 'SK', bg: 'bg-zinc-700' },
+                  ].map((item) => (
                     <span
-                      key={initials}
-                      className="w-7 h-7 rounded-full bg-zinc-800 border-2 border-[#222226] text-[10px] font-bold text-zinc-200 flex items-center justify-center"
+                      key={item.initials}
+                      className={`w-7 h-7 rounded-full ${item.bg} border-2 border-[#222226] text-[10px] font-bold text-white flex items-center justify-center`}
                     >
-                      {initials}
+                      {item.initials}
                     </span>
                   ))}
-                  <span className="w-7 h-7 rounded-full bg-zinc-900 border-2 border-[#222226] text-[10px] font-bold text-zinc-300 flex items-center justify-center">
+                  <span className="w-7 h-7 rounded-full bg-zinc-900 border-2 border-[#222226] text-[10px] font-bold text-amber-300 flex items-center justify-center">
                     +5
                   </span>
                 </div>

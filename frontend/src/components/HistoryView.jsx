@@ -55,47 +55,47 @@ export default function HistoryView({
       </div>
 
       {error && (
-        <div className="rounded-lg bg-red-50 dark:bg-rose-950/60 border border-red-200 dark:border-rose-800 px-4 py-2.5 text-sm text-red-700 dark:text-rose-300">
+        <div className="rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 px-4 py-2.5 text-sm text-rose-700 dark:text-rose-300">
           {error}
         </div>
       )}
       {feedback && (
-        <div className="rounded-lg bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 px-4 py-2.5 text-sm text-teal-800 dark:text-teal-300">
+        <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-4 py-2.5 text-sm text-emerald-800 dark:text-emerald-300">
           {feedback}
         </div>
       )}
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-[#141417] rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-sm flex items-center justify-between">
+        <div className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 p-5 shadow-sm flex items-center justify-between">
           <div>
             <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase">Deleted Tasks</p>
             <p className="text-3xl font-bold text-zinc-900 dark:text-white mt-1">{deletedTasks.length}</p>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
             <Trash2 className="w-5 h-5" />
           </div>
         </div>
-        <div className="bg-white dark:bg-[#141417] rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-sm flex items-center justify-between">
+        <div className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 p-5 shadow-sm flex items-center justify-between">
           <div>
             <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase">Deleted Projects</p>
-            <p className="text-3xl font-bold text-teal-700 dark:text-teal-400 mt-1">{deletedProjects.length}</p>
+            <p className="text-3xl font-bold text-[#B45309] dark:text-amber-400 mt-1">{deletedProjects.length}</p>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-[#B45309] dark:text-amber-400 flex items-center justify-center">
             <FolderKanban className="w-5 h-5" />
           </div>
         </div>
       </div>
 
       {/* Deleted Tasks Table */}
-      <div className="bg-white dark:bg-[#141417] rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+      <div className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 shadow-sm overflow-hidden">
         <div className="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center gap-2">
           <History className="w-4 h-4 text-zinc-700 dark:text-zinc-300" />
           <h3 className="font-bold text-sm text-zinc-900 dark:text-white">Deleted Tasks History</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#F4F4F5] dark:bg-zinc-800/70 border-b border-zinc-200 dark:border-zinc-800 text-xs uppercase text-zinc-500 dark:text-zinc-400">
+            <thead className="bg-[#EFEFF2] dark:bg-[#1C1C20] border-b border-zinc-200 dark:border-zinc-800 text-xs uppercase text-zinc-500 dark:text-zinc-400">
               <tr>
                 <th className="px-5 py-3 font-semibold">Task</th>
                 <th className="px-5 py-3 font-semibold">Project</th>
@@ -134,7 +134,7 @@ export default function HistoryView({
                         <button
                           type="button"
                           onClick={() => handleRestoreTask(item)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-teal-800 dark:text-teal-300 text-xs font-semibold"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold"
                         >
                           <RotateCcw className="w-3 h-3" />
                           Restore
@@ -150,14 +150,14 @@ export default function HistoryView({
       </div>
 
       {/* Deleted Projects Table */}
-      <div className="bg-white dark:bg-[#141417] rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+      <div className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 shadow-sm overflow-hidden">
         <div className="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center gap-2">
-          <FolderKanban className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+          <FolderKanban className="w-4 h-4 text-[#B45309] dark:text-amber-400" />
           <h3 className="font-bold text-sm text-zinc-900 dark:text-white">Deleted Projects History</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#F4F4F5] dark:bg-zinc-800/70 border-b border-zinc-200 dark:border-zinc-800 text-xs uppercase text-zinc-500 dark:text-zinc-400">
+            <thead className="bg-[#EFEFF2] dark:bg-[#1C1C20] border-b border-zinc-200 dark:border-zinc-800 text-xs uppercase text-zinc-500 dark:text-zinc-400">
               <tr>
                 <th className="px-5 py-3 font-semibold">Project</th>
                 <th className="px-5 py-3 font-semibold">Team</th>
@@ -186,7 +186,7 @@ export default function HistoryView({
                     </td>
                     <td className="px-5 py-3.5 text-zinc-600 dark:text-zinc-300">{proj.team}</td>
                     <td className="px-5 py-3.5 text-zinc-700 dark:text-zinc-200">{proj.lead}</td>
-                    <td className="px-5 py-3.5 text-xs font-semibold text-teal-700 dark:text-teal-400">{proj.status}</td>
+                    <td className="px-5 py-3.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">{proj.status}</td>
                     <td className="px-5 py-3.5 font-medium text-rose-700 dark:text-rose-400">{proj.deletedBy}</td>
                     <td className="px-5 py-3.5 text-xs text-zinc-500 dark:text-zinc-400">
                       {formatTimestamp(proj.deletedAt)}
@@ -196,7 +196,7 @@ export default function HistoryView({
                         <button
                           type="button"
                           onClick={() => handleRestoreProject(proj)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-teal-800 dark:text-teal-300 text-xs font-semibold"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold"
                         >
                           <RotateCcw className="w-3 h-3" />
                           Restore

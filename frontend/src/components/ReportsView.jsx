@@ -23,26 +23,26 @@ export default function ReportsView({ tasks, users, projects }) {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-[#141417] rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-sm">
+        <div className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 p-5 shadow-sm">
           <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase">Completion Rate</p>
-          <p className="text-3xl font-bold text-teal-700 dark:text-teal-400 mt-1">{completionRate}%</p>
+          <p className="text-3xl font-bold text-emerald-700 dark:text-emerald-400 mt-1">{completionRate}%</p>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
             {done} of {total} tasks completed
           </p>
         </div>
-        <div className="bg-white dark:bg-[#141417] rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-sm">
+        <div className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 p-5 shadow-sm">
           <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase">To Do</p>
           <p className="text-3xl font-bold text-sky-700 dark:text-sky-400 mt-1">{toDo}</p>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Queued for execution</p>
         </div>
-        <div className="bg-white dark:bg-[#141417] rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-sm">
+        <div className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 p-5 shadow-sm">
           <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase">In Progress</p>
-          <p className="text-3xl font-bold text-amber-600 dark:text-amber-400 mt-1">{inProgress}</p>
+          <p className="text-3xl font-bold text-[#B45309] dark:text-amber-400 mt-1">{inProgress}</p>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Currently active</p>
         </div>
-        <div className="bg-white dark:bg-[#141417] rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-sm">
+        <div className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 p-5 shadow-sm">
           <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase">High Priority</p>
-          <p className="text-3xl font-bold text-rose-600 dark:text-rose-400 mt-1">{highCount}</p>
+          <p className="text-3xl font-bold text-rose-700 dark:text-rose-400 mt-1">{highCount}</p>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
             {medCount} Medium • {lowCount} Low
           </p>
@@ -50,14 +50,14 @@ export default function ReportsView({ tasks, users, projects }) {
       </div>
 
       {/* Team Workload Breakdown */}
-      <div className="bg-white dark:bg-[#141417] rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+      <div className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 shadow-sm overflow-hidden">
         <div className="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center gap-2">
-          <BarChart3 className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+          <BarChart3 className="w-4 h-4 text-[#B45309] dark:text-amber-400" />
           <h3 className="font-bold text-sm text-zinc-900 dark:text-white">Member Workload Summary</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#F4F4F5] dark:bg-zinc-800/70 border-b border-zinc-200 dark:border-zinc-800 text-xs uppercase text-zinc-500 dark:text-zinc-400">
+            <thead className="bg-[#EFEFF2] dark:bg-[#1C1C20] border-b border-zinc-200 dark:border-zinc-800 text-xs uppercase text-zinc-500 dark:text-zinc-400">
               <tr>
                 <th className="px-5 py-3 font-semibold">Member</th>
                 <th className="px-5 py-3 font-semibold">Role</th>
@@ -67,7 +67,7 @@ export default function ReportsView({ tasks, users, projects }) {
                 <th className="px-5 py-3 font-semibold">Total</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+            <tbody className="divide-y divide-zinc-200/60 dark:divide-zinc-800">
               {users.map((member) => {
                 const memberTasks = tasks.filter(
                   (t) => t.assignee?.toLowerCase() === member.fullName.toLowerCase()
@@ -77,12 +77,12 @@ export default function ReportsView({ tasks, users, projects }) {
                 const mDone = memberTasks.filter((t) => t.status === 'DONE').length;
 
                 return (
-                  <tr key={member.id} className="hover:bg-[#F4F4F5]/70 dark:hover:bg-zinc-800/40">
+                  <tr key={member.id} className="hover:bg-[#EAEAEF]/60 dark:hover:bg-[#1E1E24]/60">
                     <td className="px-5 py-3 font-semibold text-zinc-900 dark:text-white">{member.fullName}</td>
                     <td className="px-5 py-3 text-zinc-600 dark:text-zinc-300">{member.role}</td>
-                    <td className="px-5 py-3 text-zinc-700 dark:text-zinc-300">{mTodo}</td>
+                    <td className="px-5 py-3 text-sky-700 dark:text-sky-400 font-medium">{mTodo}</td>
                     <td className="px-5 py-3 text-amber-700 dark:text-amber-400 font-medium">{mProg}</td>
-                    <td className="px-5 py-3 text-teal-700 dark:text-teal-400 font-medium">{mDone}</td>
+                    <td className="px-5 py-3 text-emerald-700 dark:text-emerald-400 font-medium">{mDone}</td>
                     <td className="px-5 py-3 font-bold text-zinc-900 dark:text-white">{memberTasks.length}</td>
                   </tr>
                 );

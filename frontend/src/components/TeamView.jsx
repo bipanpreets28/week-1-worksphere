@@ -19,9 +19,9 @@ import {
 } from 'lucide-react';
 
 const ROLE_STYLES = {
-  ADMIN: 'bg-zinc-800 dark:bg-zinc-700 text-white',
-  MANAGER: 'bg-teal-700 text-white',
-  EMPLOYEE: 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300',
+  ADMIN: 'bg-[#18181B] dark:bg-zinc-100 text-white dark:text-zinc-900',
+  MANAGER: 'bg-[#B45309] text-white',
+  EMPLOYEE: 'bg-[#0F766E] text-white',
 };
 
 export default function TeamView({
@@ -302,7 +302,7 @@ export default function TeamView({
           </p>
         </div>
 
-        <div className="inline-flex p-1 rounded-xl bg-zinc-200/70 dark:bg-zinc-800 self-start">
+        <div className="inline-flex p-1 rounded-xl bg-zinc-200/80 dark:bg-[#1C1C20] border border-zinc-300/60 dark:border-zinc-800 self-start">
           <button
             type="button"
             onClick={() => {
@@ -311,7 +311,7 @@ export default function TeamView({
             }}
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               subTab === 'squads'
-                ? 'bg-white dark:bg-[#141417] text-zinc-900 dark:text-white shadow-sm'
+                ? 'bg-[#F7F7F9] dark:bg-[#111113] text-zinc-900 dark:text-white shadow-sm'
                 : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
@@ -326,7 +326,7 @@ export default function TeamView({
             }}
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               subTab === 'members'
-                ? 'bg-white dark:bg-[#141417] text-zinc-900 dark:text-white shadow-sm'
+                ? 'bg-[#F7F7F9] dark:bg-[#111113] text-zinc-900 dark:text-white shadow-sm'
                 : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
@@ -342,12 +342,12 @@ export default function TeamView({
       </div>
 
       {error && (
-        <div className="rounded-lg bg-red-50 dark:bg-rose-950/60 border border-red-200 dark:border-rose-800 px-4 py-2.5 text-sm text-red-700 dark:text-rose-300">
+        <div className="rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 px-4 py-2.5 text-sm text-rose-700 dark:text-rose-300">
           {error}
         </div>
       )}
       {feedback && (
-        <div className="rounded-lg bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 px-4 py-2.5 text-sm text-teal-800 dark:text-teal-300">
+        <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-4 py-2.5 text-sm text-emerald-800 dark:text-emerald-300">
           {feedback}
         </div>
       )}
@@ -357,10 +357,10 @@ export default function TeamView({
         <div className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border ${
+              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium border ${
                 isManager
-                  ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border-teal-200 dark:border-teal-800'
-                  : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700'
+                  ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 border-amber-200 dark:border-amber-800/80'
+                  : 'bg-[#F7F7F9] dark:bg-[#16161A] text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
               }`}
             >
               {isManager ? <ShieldCheck className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
@@ -375,7 +375,7 @@ export default function TeamView({
               <button
                 type="button"
                 onClick={openNewTeamForm}
-                className="inline-flex items-center gap-1.5 self-start px-3.5 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold shadow-sm"
+                className="inline-flex items-center gap-1.5 self-start px-3.5 py-2 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-white text-xs sm:text-sm font-semibold shadow-sm"
               >
                 <Plus className="w-4 h-4" />
                 Create Team
@@ -387,7 +387,7 @@ export default function TeamView({
           {isManager && showTeamForm && (
             <form
               onSubmit={handleTeamSubmit}
-              className="bg-white dark:bg-[#141417] rounded-xl border border-teal-200 dark:border-teal-800 p-5 shadow-sm space-y-4"
+              className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-amber-300/70 dark:border-amber-800/70 p-5 shadow-sm space-y-4"
             >
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
@@ -408,19 +408,19 @@ export default function TeamView({
                   placeholder="Team name (e.g. Frontend Squad) *"
                   value={teamName}
                   onChange={(e) => setTeamName(e.target.value)}
-                  className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  className="px-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
                 />
                 <input
                   type="text"
                   placeholder="Department (e.g. Frontend)"
                   value={teamDept}
                   onChange={(e) => setTeamDept(e.target.value)}
-                  className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  className="px-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
                 />
                 <select
                   value={assignedProjectId}
                   onChange={(e) => setAssignedProjectId(e.target.value)}
-                  className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  className="px-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
                 >
                   <option value="">-- Assign Project (Optional) --</option>
                   {projects.map((proj) => (
@@ -449,17 +449,17 @@ export default function TeamView({
                       return (
                         <label
                           key={emp.id}
-                          className={`flex items-center gap-2.5 px-3 py-2 rounded-lg border text-xs cursor-pointer transition-colors ${
+                          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl border text-xs cursor-pointer transition-colors ${
                             checked
-                              ? 'bg-teal-50 dark:bg-teal-950/50 border-teal-400 dark:border-teal-600 text-zinc-900 dark:text-white'
-                              : 'bg-[#F4F4F5] dark:bg-zinc-800/60 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300'
+                              ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-400 dark:border-amber-600 text-zinc-900 dark:text-white'
+                              : 'bg-[#EFEFF2] dark:bg-[#1C1C20] border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300'
                           }`}
                         >
                           <input
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleMemberSelection(emp.email)}
-                            className="accent-teal-600"
+                            className="accent-amber-600"
                           />
                           <span className="font-semibold truncate">{emp.fullName}</span>
                           <span className="text-[11px] text-zinc-400 ml-auto truncate">
@@ -480,7 +480,7 @@ export default function TeamView({
                 <select
                   value={leadEmail}
                   onChange={(e) => setLeadEmail(e.target.value)}
-                  className="w-full sm:w-80 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  className="w-full sm:w-80 px-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
                 >
                   {selectedEmails.length === 0 ? (
                     <option value="">Select members above first</option>
@@ -509,7 +509,7 @@ export default function TeamView({
                   placeholder="Share goals, sprint deliverables, links, or instructions about the project..."
                   value={sharedBrief}
                   onChange={(e) => setSharedBrief(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  className="w-full px-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
                 />
               </div>
 
@@ -517,14 +517,14 @@ export default function TeamView({
                 <button
                   type="button"
                   onClick={() => setShowTeamForm(false)}
-                  className="px-3.5 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-300"
+                  className="px-3.5 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-300"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={teamSubmitting}
-                  className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-xs sm:text-sm font-semibold"
+                  className="px-4 py-2 rounded-xl bg-[#B45309] hover:bg-[#92400E] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold"
                 >
                   {teamSubmitting
                     ? 'Saving...'
@@ -538,7 +538,7 @@ export default function TeamView({
 
           {/* Team Cards Grid */}
           {sortedTeams.length === 0 ? (
-            <div className="bg-white dark:bg-[#141417] rounded-xl border border-zinc-200 dark:border-zinc-800 p-8 text-center text-sm text-zinc-500 dark:text-zinc-400">
+            <div className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-zinc-200 dark:border-zinc-800 p-8 text-center text-sm text-zinc-500 dark:text-zinc-400">
               No project teams created yet.
               {isManager && ' Click "Create Team" above to group employees and assign a project.'}
             </div>
@@ -554,9 +554,6 @@ export default function TeamView({
                       role: 'EMPLOYEE',
                     }
                   );
-                const assignedProj = projects.find(
-                  (p) => p.id === t.assignedProjectId || p.name === t.assignedProjectName
-                );
                 const isMyTeam = (t.memberEmails || []).some(
                   (em) => em.toLowerCase() === currentUser.email.toLowerCase()
                 );
@@ -564,10 +561,10 @@ export default function TeamView({
                 return (
                   <div
                     key={t.id}
-                    className={`bg-white dark:bg-[#141417] rounded-xl border p-5 shadow-sm flex flex-col justify-between gap-4 ${
+                    className={`bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border p-5 shadow-sm flex flex-col justify-between gap-4 ${
                       isMyTeam
-                        ? 'border-teal-400 dark:border-teal-600'
-                        : 'border-zinc-200 dark:border-zinc-800'
+                        ? 'border-amber-500/70 dark:border-amber-500/60'
+                        : 'border-zinc-200/90 dark:border-zinc-800/90'
                     }`}
                   >
                     <div className="space-y-4">
@@ -579,7 +576,7 @@ export default function TeamView({
                               {t.name}
                             </h3>
                             {isMyTeam && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">
                                 Your Team
                               </span>
                             )}
@@ -595,7 +592,7 @@ export default function TeamView({
                               <button
                                 type="button"
                                 onClick={() => openEditTeamForm(t)}
-                                className="p-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-[#F4F4F5] dark:hover:bg-zinc-800"
+                                className="p-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-[#EAEAEF] dark:hover:bg-[#222226]"
                                 title="Edit team"
                               >
                                 <Edit3 className="w-3.5 h-3.5" />
@@ -615,20 +612,20 @@ export default function TeamView({
 
                       {/* Assigned Project & Team Lead Pills */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div className="rounded-lg bg-[#F4F4F5] dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700 px-3 py-2">
+                        <div className="rounded-xl bg-[#EFEFF2] dark:bg-[#1E1E24] border border-zinc-200/80 dark:border-zinc-800 px-3 py-2">
                           <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
                             Team Lead
                           </span>
                           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-900 dark:text-white mt-0.5">
-                            <Award className="w-3.5 h-3.5 text-amber-500" />
+                            <Award className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                             {t.leadName}
                           </span>
                         </div>
-                        <div className="rounded-lg bg-[#F4F4F5] dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700 px-3 py-2">
+                        <div className="rounded-xl bg-[#EFEFF2] dark:bg-[#1E1E24] border border-zinc-200/80 dark:border-zinc-800 px-3 py-2">
                           <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
                             Assigned Project
                           </span>
-                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 dark:text-teal-300 mt-0.5">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 dark:text-sky-300 mt-0.5">
                             <FolderKanban className="w-3.5 h-3.5" />
                             {t.assignedProjectName || 'No project assigned'}
                           </span>
@@ -636,8 +633,8 @@ export default function TeamView({
                       </div>
 
                       {/* Shared Project Brief */}
-                      <div className="rounded-lg bg-teal-50/50 dark:bg-teal-950/25 border border-teal-200/70 dark:border-teal-900/60 p-3">
-                        <span className="text-[11px] font-bold uppercase tracking-wide text-teal-800 dark:text-teal-300 block mb-1">
+                      <div className="rounded-xl bg-amber-50/50 dark:bg-[#1C1917] border border-amber-200/70 dark:border-amber-900/50 p-3.5">
+                        <span className="text-[11px] font-bold uppercase tracking-wide text-[#B45309] dark:text-amber-400 block mb-1">
                           Shared Project Info
                         </span>
                         <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line">
@@ -658,7 +655,7 @@ export default function TeamView({
                             return (
                               <div
                                 key={m.email}
-                                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#F4F4F5]/70 dark:bg-zinc-800/40 px-3 py-2"
+                                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-[#EFEFF2]/80 dark:bg-[#1C1C20] px-3 py-2"
                               >
                                 <div className="min-w-0">
                                   <div className="flex items-center gap-1.5">
@@ -681,7 +678,7 @@ export default function TeamView({
                                     href={`mailto:${m.email}?subject=${encodeURIComponent(
                                       `[WorkSphere - ${t.name}] ${t.assignedProjectName || 'Project Sync'}`
                                     )}`}
-                                    className="inline-flex items-center gap-1 px-2 py-1 rounded border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-teal-800 dark:text-teal-300 text-[11px] font-semibold"
+                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-800 dark:text-sky-300 text-[11px] font-semibold"
                                   >
                                     <Mail className="w-3 h-3" />
                                     Email
@@ -689,7 +686,7 @@ export default function TeamView({
                                   <button
                                     type="button"
                                     onClick={() => handleCopyEmail(m.email)}
-                                    className="inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-[#F4F4F5] dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-[11px] font-semibold"
+                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-[#F7F7F9] dark:bg-[#222226] hover:bg-zinc-200/70 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-[11px] font-semibold"
                                   >
                                     <Copy className="w-3 h-3" />
                                     {isCopied ? 'Copied!' : 'Copy'}
@@ -714,10 +711,10 @@ export default function TeamView({
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border ${
+              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium border ${
                 canManageTeam
-                  ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border-teal-200 dark:border-teal-800'
-                  : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700'
+                  ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 border-amber-200 dark:border-amber-800/80'
+                  : 'bg-[#F7F7F9] dark:bg-[#16161A] text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
               }`}
             >
               {canManageTeam ? <ShieldCheck className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
@@ -732,7 +729,7 @@ export default function TeamView({
               <button
                 type="button"
                 onClick={() => setShowAddForm((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 self-start px-3.5 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold transition-colors shadow-sm"
+                className="inline-flex items-center gap-1.5 self-start px-3.5 py-2 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-white text-xs sm:text-sm font-semibold transition-colors shadow-sm"
               >
                 <UserPlus className="w-4 h-4" />
                 {isAdmin ? 'Add Member' : 'Add Employee'}
@@ -742,7 +739,7 @@ export default function TeamView({
 
           {/* Pending Signup Requests (Manager & Admin) */}
           {canManageTeam && (
-            <div className="bg-white dark:bg-[#141417] rounded-xl border border-amber-200 dark:border-amber-800/70 shadow-sm overflow-hidden">
+            <div className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-amber-200 dark:border-amber-800/70 shadow-sm overflow-hidden">
               <div className="px-5 py-3.5 bg-amber-50/70 dark:bg-amber-950/30 border-b border-amber-200/70 dark:border-amber-800/50 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
@@ -760,7 +757,7 @@ export default function TeamView({
                   No pending signup requests right now.
                 </div>
               ) : (
-                <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                <div className="divide-y divide-zinc-200/70 dark:divide-zinc-800">
                   {pendingUsers.map((req) => (
                     <div
                       key={req.id}
@@ -781,7 +778,7 @@ export default function TeamView({
                         <button
                           type="button"
                           onClick={() => handleApproval(req, 'APPROVED')}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold"
                         >
                           <Check className="w-3.5 h-3.5" />
                           Approve
@@ -789,7 +786,7 @@ export default function TeamView({
                         <button
                           type="button"
                           onClick={() => handleApproval(req, 'REJECTED')}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-semibold"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-semibold"
                         >
                           <X className="w-3.5 h-3.5" />
                           Reject
@@ -806,7 +803,7 @@ export default function TeamView({
           {canManageTeam && showAddForm && (
             <form
               onSubmit={handleAddSubmit}
-              className="bg-white dark:bg-[#141417] rounded-xl border border-teal-200 dark:border-teal-800 p-4 sm:p-5 space-y-3 shadow-sm"
+              className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-amber-300/70 dark:border-amber-800/70 p-4 sm:p-5 space-y-3 shadow-sm"
             >
               <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
                 {isAdmin ? 'Add New Team Member' : 'Add New Employee'}
@@ -817,41 +814,41 @@ export default function TeamView({
                   placeholder="Full name *"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  className="px-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
                 />
                 <input
                   type="email"
                   placeholder="Work email *"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  className="px-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
                 />
                 <input
                   type="password"
                   placeholder="Password (min 6 chars) *"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  className="px-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
                 />
                 <input
                   type="text"
                   placeholder="Team (e.g. Frontend)"
                   value={team}
                   onChange={(e) => setTeam(e.target.value)}
-                  className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  className="px-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
                 />
                 {isAdmin ? (
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
-                    className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                    className="px-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
                   >
                     <option value="EMPLOYEE">EMPLOYEE</option>
                     <option value="MANAGER">MANAGER</option>
                     <option value="ADMIN">ADMIN</option>
                   </select>
                 ) : (
-                  <div className="px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800/60 text-zinc-600 dark:text-zinc-300 text-sm flex items-center">
+                  <div className="px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-[#EFEFF2] dark:bg-[#1C1C20] text-zinc-600 dark:text-zinc-300 text-sm flex items-center">
                     EMPLOYEE (Fixed)
                   </div>
                 )}
@@ -860,14 +857,14 @@ export default function TeamView({
                 <button
                   type="button"
                   onClick={() => setShowAddForm(false)}
-                  className="px-3.5 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-[#F4F4F5] dark:hover:bg-zinc-800"
+                  className="px-3.5 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-[#EAEAEF] dark:hover:bg-zinc-800"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-xs sm:text-sm font-semibold"
+                  className="px-4 py-2 rounded-xl bg-[#B45309] hover:bg-[#92400E] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold"
                 >
                   {submitting ? 'Adding...' : 'Save Member'}
                 </button>
@@ -876,10 +873,10 @@ export default function TeamView({
           )}
 
           {/* Active Approved Team Table */}
-          <div className="bg-white dark:bg-[#141417] rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+          <div className="bg-[#F7F7F9] dark:bg-[#16161A] rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[#F4F4F5] dark:bg-zinc-800/70 border-b border-zinc-200 dark:border-zinc-800 text-xs uppercase text-zinc-500 dark:text-zinc-400">
+                <thead className="bg-[#EFEFF2] dark:bg-[#1C1C20] border-b border-zinc-200 dark:border-zinc-800 text-xs uppercase text-zinc-500 dark:text-zinc-400">
                   <tr>
                     <th className="px-5 py-3.5 font-semibold">Member</th>
                     <th className="px-5 py-3.5 font-semibold">Email</th>
@@ -890,7 +887,7 @@ export default function TeamView({
                     {canManageTeam && <th className="px-5 py-3.5 font-semibold">Remove</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                <tbody className="divide-y divide-zinc-200/60 dark:divide-zinc-800">
                   {approvedUsers.map((member) => {
                     const isSelf = member.id === currentUser.id;
                     const isResetting = resetUserId === member.id;
@@ -901,11 +898,11 @@ export default function TeamView({
                         : isManager && member.role === 'EMPLOYEE';
 
                     return (
-                      <tr key={member.id} className="hover:bg-[#F4F4F5]/70 dark:hover:bg-zinc-800/40">
+                      <tr key={member.id} className="hover:bg-[#EAEAEF]/60 dark:hover:bg-[#1E1E24]/60">
                         <td className="px-5 py-3.5 font-semibold text-zinc-900 dark:text-white">
                           {member.fullName}
                           {isSelf && (
-                            <span className="ml-2 text-[11px] font-medium text-teal-700 dark:text-teal-400">(You)</span>
+                            <span className="ml-2 text-[11px] font-medium text-[#B45309] dark:text-amber-400">(You)</span>
                           )}
                         </td>
                         <td className="px-5 py-3.5 text-zinc-600 dark:text-zinc-300">{member.email}</td>
@@ -932,7 +929,7 @@ export default function TeamView({
                                     : 'Change role'
                                 }
                                 onChange={(e) => handleRoleSelect(member, e.target.value)}
-                                className="px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 disabled:bg-zinc-100 dark:disabled:bg-zinc-800/50 disabled:text-zinc-400 disabled:cursor-not-allowed text-xs font-medium text-zinc-800 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-teal-600"
+                                className="px-2.5 py-1.5 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] disabled:bg-zinc-200/70 dark:disabled:bg-zinc-800/50 disabled:text-zinc-400 disabled:cursor-not-allowed text-xs font-medium text-zinc-800 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
                               >
                                 <option value="ADMIN">ADMIN</option>
                                 <option value="MANAGER">MANAGER</option>
@@ -955,12 +952,12 @@ export default function TeamView({
                                   placeholder="New pass (6+)"
                                   value={resetPasswordValue}
                                   onChange={(e) => setResetPasswordValue(e.target.value)}
-                                  className="w-28 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600"
+                                  className="w-28 px-2 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-xs focus:outline-none focus:ring-2 focus:ring-amber-600/30"
                                 />
                                 <button
                                   type="button"
                                   onClick={() => handleResetSave(member)}
-                                  className="px-2 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold"
+                                  className="px-2.5 py-1 rounded-lg bg-[#B45309] hover:bg-[#92400E] text-white text-xs font-semibold"
                                 >
                                   Save
                                 </button>
@@ -970,7 +967,7 @@ export default function TeamView({
                                     setResetUserId(null);
                                     setResetPasswordValue('');
                                   }}
-                                  className="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-600 dark:text-zinc-300"
+                                  className="px-2 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-600 dark:text-zinc-300"
                                 >
                                   Cancel
                                 </button>
@@ -984,7 +981,7 @@ export default function TeamView({
                                   setError('');
                                   setFeedback('');
                                 }}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-[#F4F4F5] dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-semibold"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-[#F7F7F9] dark:bg-[#222226] hover:bg-[#EAEAEF] dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-semibold"
                               >
                                 <KeyRound className="w-3.5 h-3.5" />
                                 Reset
@@ -998,7 +995,7 @@ export default function TeamView({
                               <button
                                 type="button"
                                 onClick={() => handleRemove(member)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-semibold"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-semibold"
                               >
                                 <UserMinus className="w-3.5 h-3.5" />
                                 Remove
