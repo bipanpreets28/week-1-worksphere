@@ -4,16 +4,19 @@ import DashboardPage from './components/DashboardPage';
 import {
   INITIAL_PROJECTS,
   INITIAL_TASKS,
+  INITIAL_TEAMS,
   INITIAL_USERS,
 } from './data/mockData';
 import {
   changeOwnPasswordInApi,
   createProjectInApi,
   createTaskInApi,
+  createTeamInApi,
   createUserInApi,
   decideUserApprovalInApi,
   deleteProjectInApi,
   deleteTaskInApi,
+  deleteTeamInApi,
   fetchWorkspaceData,
   loginWithApi,
   registerWithApi,
@@ -23,6 +26,7 @@ import {
   restoreTaskFromHistoryInApi,
   updateProjectStatusInApi,
   updateTaskStatusInApi,
+  updateTeamInApi,
   updateUserRoleInApi,
 } from './services/taskApi';
 
@@ -65,6 +69,7 @@ export default function App() {
   const [users, setUsers] = useState(INITIAL_USERS);
   const [projects, setProjects] = useState(INITIAL_PROJECTS);
   const [tasks, setTasks] = useState(INITIAL_TASKS);
+  const [teams, setTeams] = useState(INITIAL_TEAMS);
   const [history, setHistory] = useState({ tasks: [], projects: [] });
   const [apiConnected, setApiConnected] = useState(false);
   const [currentUser, setCurrentUser] = useState(loadSavedUser);
@@ -102,6 +107,7 @@ export default function App() {
     setTasks(data.tasks);
     setUsers(data.users);
     setProjects(data.projects);
+    setTeams(data.teams || []);
     setHistory(data.history || { tasks: [], projects: [] });
     setApiConnected(true);
     setAndPersistUser((prev) => {
@@ -122,6 +128,7 @@ export default function App() {
         setTasks(data.tasks);
         setUsers(data.users);
         setProjects(data.projects);
+        setTeams(data.teams || []);
         setHistory(data.history || { tasks: [], projects: [] });
         setApiConnected(true);
         setAndPersistUser((prev) => {
@@ -480,6 +487,110 @@ export default function App() {
     }));
   };
 
+  const handleCreateTeam = async (payload) => {
+    if (currentUser?.role !== 'MANAGER') {
+      throw new Error('Only a Manager can create teams. Admin has view-only access.');
+    }
+    if (apiConnected) {
+      const created = await createTeamInApi(payload, currentUser.role, currentUser.fullName);
+      setTeams((prev) => [...prev, created]);
+      if (payload.assignedProjectId) {
+        setProjects((prev) =>
+          prev.map((p) =>
+            p.id === Number(payload.assignedProjectId)
+              ? { ...p, team: created.name }
+              : p
+          )
+        );
+      }
+      return created;
+    }
+    const leadUser = users.find(
+      (u) => u.email.toLowerCase() === payload.leadEmail.trim().toLowerCase()
+    );
+    const assignedProj = projects.find(
+      (p) => p.id === Number(payload.assignedProjectId)
+    );
+    const localTeam = {
+      id: Date.now(),
+      name: payload.name.trim(),
+      department: payload.department?.trim() || 'Engineering',
+      leadEmail: leadUser?.email || payload.leadEmail,
+      leadName: leadUser?.fullName || payload.leadEmail,
+      memberEmails: payload.memberEmails,
+      assignedProjectId: assignedProj ? assignedProj.id : null,
+      assignedProjectName: assignedProj ? assignedProj.name : null,
+      sharedBrief: payload.sharedBrief?.trim() || '',
+      createdBy: currentUser.fullName,
+      createdAt: new Date().toISOString(),
+    };
+    setTeams((prev) => [...prev, localTeam]);
+    if (assignedProj) {
+      setProjects((prev) =>
+        prev.map((p) => (p.id === assignedProj.id ? { ...p, team: localTeam.name } : p))
+      );
+    }
+    return localTeam;
+  };
+
+  const handleUpdateTeam = async (teamId, payload) => {
+    if (currentUser?.role !== 'MANAGER') {
+      throw new Error('Only a Manager can update teams. Admin has view-only access.');
+    }
+    if (apiConnected) {
+      const updated = await updateTeamInApi(teamId, payload, currentUser.role);
+      setTeams((prev) => prev.map((t) => (t.id === teamId ? updated : t)));
+      if (payload.assignedProjectId) {
+        setProjects((prev) =>
+          prev.map((p) =>
+            p.id === Number(payload.assignedProjectId)
+              ? { ...p, team: updated.name }
+              : p
+          )
+        );
+      }
+      return updated;
+    }
+    const leadUser = users.find(
+      (u) => u.email.toLowerCase() === payload.leadEmail.trim().toLowerCase()
+    );
+    const assignedProj = projects.find(
+      (p) => p.id === Number(payload.assignedProjectId)
+    );
+    setTeams((prev) =>
+      prev.map((t) =>
+        t.id === teamId
+          ? {
+              ...t,
+              name: payload.name.trim(),
+              department: payload.department?.trim() || 'Engineering',
+              leadEmail: leadUser?.email || payload.leadEmail,
+              leadName: leadUser?.fullName || payload.leadEmail,
+              memberEmails: payload.memberEmails,
+              assignedProjectId: assignedProj ? assignedProj.id : null,
+              assignedProjectName: assignedProj ? assignedProj.name : null,
+              sharedBrief: payload.sharedBrief?.trim() || '',
+            }
+          : t
+      )
+    );
+    if (assignedProj) {
+      setProjects((prev) =>
+        prev.map((p) => (p.id === assignedProj.id ? { ...p, team: payload.name.trim() } : p))
+      );
+    }
+  };
+
+  const handleDeleteTeam = async (teamId) => {
+    if (currentUser?.role !== 'MANAGER') {
+      throw new Error('Only a Manager can delete teams.');
+    }
+    if (apiConnected) {
+      await deleteTeamInApi(teamId, currentUser.role);
+    }
+    setTeams((prev) => prev.filter((t) => t.id !== teamId));
+  };
+
   if (!currentUser) {
     return (
       <LoginPage
@@ -497,6 +608,7 @@ export default function App() {
       users={users}
       projects={projects}
       tasks={tasks}
+      teams={teams}
       history={history}
       apiConnected={apiConnected}
       theme={theme}
@@ -515,6 +627,9 @@ export default function App() {
       onCreateProject={handleCreateProject}
       onUpdateProjectStatus={handleUpdateProjectStatus}
       onDeleteProject={handleDeleteProject}
+      onCreateTeam={handleCreateTeam}
+      onUpdateTeam={handleUpdateTeam}
+      onDeleteTeam={handleDeleteTeam}
       onRestoreTask={handleRestoreTask}
       onRestoreProject={handleRestoreProject}
     />

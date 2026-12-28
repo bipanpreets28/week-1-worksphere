@@ -31,7 +31,14 @@ export function fetchWorkspaceData() {
     requestWithTimeout(`${API_BASE_URL}/api/users`, {}, 6000),
     requestWithTimeout(`${API_BASE_URL}/api/projects`, {}, 6000),
     requestWithTimeout(`${API_BASE_URL}/api/history`, {}, 6000),
-  ]).then(([tasks, users, projects, history]) => ({ tasks, users, projects, history }));
+    requestWithTimeout(`${API_BASE_URL}/api/teams`, {}, 6000),
+  ]).then(([tasks, users, projects, history, teams]) => ({
+    tasks,
+    users,
+    projects,
+    history,
+    teams,
+  }));
 }
 
 export function createTaskInApi(taskPayload) {
@@ -106,6 +113,38 @@ export function restoreProjectFromHistoryInApi(historyId, requesterRole) {
   return requestWithTimeout(`${API_BASE_URL}/api/history/projects/${historyId}/restore`, {
     method: 'POST',
     headers: { 'X-User-Role': requesterRole },
+  }, 4000);
+}
+
+export function createTeamInApi(teamPayload, requesterRole, requesterName) {
+  return requestWithTimeout(`${API_BASE_URL}/api/teams`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-User-Role': requesterRole,
+      'X-User-Name': requesterName,
+    },
+    body: JSON.stringify(teamPayload),
+  }, 4000);
+}
+
+export function updateTeamInApi(teamId, teamPayload, requesterRole) {
+  return requestWithTimeout(`${API_BASE_URL}/api/teams/${teamId}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-User-Role': requesterRole,
+    },
+    body: JSON.stringify(teamPayload),
+  }, 4000);
+}
+
+export function deleteTeamInApi(teamId, requesterRole) {
+  return requestWithTimeout(`${API_BASE_URL}/api/teams/${teamId}`, {
+    method: 'DELETE',
+    headers: {
+      'X-User-Role': requesterRole,
+    },
   }, 4000);
 }
 

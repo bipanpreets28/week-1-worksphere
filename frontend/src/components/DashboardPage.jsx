@@ -66,6 +66,7 @@ export default function DashboardPage({
   users,
   projects,
   tasks,
+  teams,
   history,
   apiConnected,
   theme,
@@ -84,6 +85,9 @@ export default function DashboardPage({
   onCreateProject,
   onUpdateProjectStatus,
   onDeleteProject,
+  onCreateTeam,
+  onUpdateTeam,
+  onDeleteTeam,
   onRestoreTask,
   onRestoreProject,
 }) {
@@ -566,12 +570,17 @@ export default function DashboardPage({
           {activeNav === 'team' && (
             <TeamView
               users={users}
+              teams={teams}
+              projects={projects}
               currentUser={currentUser}
               onAddUser={onAddUser}
               onChangeUserRole={onChangeUserRole}
               onDecideApproval={onDecideApproval}
               onResetPassword={onResetPassword}
               onRemoveUser={onRemoveUser}
+              onCreateTeam={onCreateTeam}
+              onUpdateTeam={onUpdateTeam}
+              onDeleteTeam={onDeleteTeam}
             />
           )}
 

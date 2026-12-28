@@ -268,4 +268,44 @@ class TaskControllerTest {
                         .content("{\"email\":\"manager@worksphere.io\",\"currentPassword\":\"Manager@202\",\"newPassword\":\"NewMgr@123\"}"))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    void onlyManagerCanCreateAndEditTeamsWhileAdminCanView() throws Exception {
+        mockMvc.perform(get("/api/teams"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Frontend Squad"));
+
+        String newTeamPayload = """
+                {
+                  "name": "QA Automation",
+                  "department": "Quality",
+                  "memberEmails": ["rohan@worksphere.io", "sneha@worksphere.io"],
+                  "leadEmail": "sneha@worksphere.io",
+                  "assignedProjectId": 2,
+                  "sharedBrief": "Run regression checks on every pull request."
+                }
+                """;
+
+        mockMvc.perform(post("/api/teams")
+                        .header("X-User-Role", "ADMIN")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(newTeamPayload))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/teams")
+                        .header("X-User-Role", "EMPLOYEE")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(newTeamPayload))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/teams")
+                        .header("X-User-Role", "MANAGER")
+                        .header("X-User-Name", "Priya Sharma")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(newTeamPayload))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("QA Automation"))
+                .andExpect(jsonPath("$.leadName").value("Sneha Kapoor"))
+                .andExpect(jsonPath("$.assignedProjectName").value("Core Backend API"));
+    }
 }

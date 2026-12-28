@@ -158,3 +158,34 @@ export const KANBAN_COLUMNS = [
   { id: 'IN_PROGRESS', title: 'In Progress', dotColor: 'bg-amber-500', badgeColor: 'bg-amber-100 text-amber-800' },
   { id: 'DONE', title: 'Completed', dotColor: 'bg-teal-600', badgeColor: 'bg-teal-100 text-teal-800' },
 ];
+
+export const INITIAL_TEAMS = [
+  {
+    id: 1,
+    name: 'Frontend Squad',
+    department: 'Frontend',
+    leadEmail: 'rohan@worksphere.io',
+    leadName: 'Rohan Verma',
+    memberEmails: ['rohan@worksphere.io', 'kabir@worksphere.io'],
+    assignedProjectId: 1,
+    assignedProjectName: 'WorkSphere UI',
+    sharedBrief:
+      'Deliver responsive Login, Kanban board, and Dark Mode polish. Coordinate with Kabir on UI verification before Friday release.',
+    createdBy: 'Priya Sharma',
+    createdAt: '2026-12-28',
+  },
+  {
+    id: 2,
+    name: 'Backend Core',
+    department: 'Backend',
+    leadEmail: 'sneha@worksphere.io',
+    leadName: 'Sneha Kapoor',
+    memberEmails: ['sneha@worksphere.io', 'kabir@worksphere.io'],
+    assignedProjectId: 2,
+    assignedProjectName: 'Core Backend API',
+    sharedBrief:
+      'Maintain Spring Boot REST endpoints, PostgreSQL JPA schemas, and Postman API documentation.',
+    createdBy: 'Priya Sharma',
+    createdAt: '2026-12-28',
+  },
+];

@@ -3,11 +3,13 @@ package com.worksphere.api.config;
 import com.worksphere.api.model.Project;
 import com.worksphere.api.model.Task;
 import com.worksphere.api.model.User;
+import com.worksphere.api.model.WorkspaceTeam;
 import com.worksphere.api.repository.DeletedProjectRepository;
 import com.worksphere.api.repository.DeletedTaskRepository;
 import com.worksphere.api.repository.ProjectRepository;
 import com.worksphere.api.repository.TaskRepository;
 import com.worksphere.api.repository.UserRepository;
+import com.worksphere.api.repository.WorkspaceTeamRepository;
 import com.worksphere.api.service.UserService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -37,6 +39,7 @@ public class DataInitializer implements CommandLineRunner {
     private final TaskRepository taskRepository;
     private final DeletedTaskRepository deletedTaskRepository;
     private final DeletedProjectRepository deletedProjectRepository;
+    private final WorkspaceTeamRepository workspaceTeamRepository;
 
     public DataInitializer(
             UserRepository userRepository,
@@ -44,7 +47,8 @@ public class DataInitializer implements CommandLineRunner {
             ProjectRepository projectRepository,
             TaskRepository taskRepository,
             DeletedTaskRepository deletedTaskRepository,
-            DeletedProjectRepository deletedProjectRepository
+            DeletedProjectRepository deletedProjectRepository,
+            WorkspaceTeamRepository workspaceTeamRepository
     ) {
         this.userRepository = userRepository;
         this.userService = userService;
@@ -52,6 +56,7 @@ public class DataInitializer implements CommandLineRunner {
         this.taskRepository = taskRepository;
         this.deletedTaskRepository = deletedTaskRepository;
         this.deletedProjectRepository = deletedProjectRepository;
+        this.workspaceTeamRepository = workspaceTeamRepository;
     }
 
     @Override
@@ -101,6 +106,38 @@ public class DataInitializer implements CommandLineRunner {
                     new Task(null, "Role access rules", "Enforce Admin-only role changes and Manager task assignment.", "IN_PROGRESS", "MEDIUM", "Kabir Nair", "Enterprise Security", now),
                     new Task(null, "Database design", "Create ER diagram covering users, roles, teams, projects, and tasks.", "DONE", "MEDIUM", "Aarav Mehta", "Database Architecture", now),
                     new Task(null, "GitHub setup", "Initialize repository with README, .gitignore, and structured commits.", "DONE", "LOW", "Rohan Verma", "WorkSphere UI", now)
+            ));
+        }
+
+        if (workspaceTeamRepository.count() == 0) {
+            Instant now = Instant.now();
+            workspaceTeamRepository.saveAll(List.of(
+                    new WorkspaceTeam(
+                            null,
+                            "Frontend Squad",
+                            "Frontend",
+                            "rohan@worksphere.io",
+                            "Rohan Verma",
+                            List.of("rohan@worksphere.io", "kabir@worksphere.io"),
+                            1L,
+                            "WorkSphere UI",
+                            "Deliver responsive Login, Kanban board, and Dark Mode polish. Coordinate with Kabir on UI verification before Friday release.",
+                            "Priya Sharma",
+                            now
+                    ),
+                    new WorkspaceTeam(
+                            null,
+                            "Backend Core",
+                            "Backend",
+                            "sneha@worksphere.io",
+                            "Sneha Kapoor",
+                            List.of("sneha@worksphere.io", "kabir@worksphere.io"),
+                            2L,
+                            "Core Backend API",
+                            "Maintain Spring Boot REST endpoints, PostgreSQL JPA schemas, and Postman API documentation.",
+                            "Priya Sharma",
+                            now
+                    )
             ));
         }
     }
