@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   ArrowRight,
   Briefcase,
+  CheckCircle2,
   Eye,
   EyeOff,
   Layers,
@@ -74,63 +75,93 @@ export default function LoginPage({ onLogin, onRegister, theme, onToggleTheme })
         await onLogin(email.trim(), password);
       }
     } catch (err) {
-      setError(err.message || (mode === 'register' ? 'Could not submit request.' : 'Invalid email or password.'));
+      setError(
+        err.message ||
+          (mode === 'register' ? 'Could not submit request.' : 'Invalid email or password.')
+      );
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-teal-50/40 to-slate-200 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex items-center justify-center p-4 sm:p-6 relative transition-colors">
+    <div className="min-h-screen bg-[#F5F7FA] dark:bg-slate-950 flex items-center justify-center p-4 sm:p-6 relative transition-colors">
       <button
         type="button"
         onClick={onToggleTheme}
         aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-        className="absolute top-5 right-5 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-white dark:hover:bg-slate-800 transition-colors"
+        className="absolute top-5 right-5 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
       >
-        {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-700" />}
+        {theme === 'dark' ? (
+          <Sun className="w-4 h-4 text-amber-400" />
+        ) : (
+          <Moon className="w-4 h-4 text-slate-600" />
+        )}
         <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
       </button>
 
-      <div className="w-full max-w-4xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl shadow-slate-900/10 dark:shadow-black/40 overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-slate-200/80 dark:border-slate-800">
-        {/* Left Visual Panel */}
-        <div className="lg:col-span-5 bg-gradient-to-br from-slate-900 via-slate-900 to-teal-950 text-white p-8 flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute -right-16 -top-16 w-60 h-60 rounded-full bg-teal-400/15 blur-2xl pointer-events-none" />
-          <div className="absolute -left-16 -bottom-20 w-60 h-60 rounded-full bg-emerald-400/15 blur-2xl pointer-events-none" />
-
-          <div className="relative z-10">
+      <div className="w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl shadow-xl shadow-slate-900/5 dark:shadow-black/40 overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-slate-200 dark:border-slate-800">
+        {/* Left Light Corporate Overview Panel */}
+        <div className="lg:col-span-5 bg-[#F8FAFC] dark:bg-slate-900/60 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 p-8 flex flex-col justify-between">
+          <div>
             <div className="flex items-center gap-2.5 mb-10">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-emerald-500 flex items-center justify-center shadow-lg shadow-teal-900/40">
+              <div className="w-9 h-9 rounded-lg bg-slate-900 dark:bg-blue-600 flex items-center justify-center shadow-sm">
                 <Layers className="w-5 h-5 text-white" />
               </div>
-              <span className="font-bold text-xl tracking-tight">WorkSphere</span>
+              <div>
+                <span className="font-bold text-lg tracking-tight text-slate-900 dark:text-white block leading-none">
+                  WorkSphere
+                </span>
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  Enterprise Workspace
+                </span>
+              </div>
             </div>
 
-            <h1 className="text-3xl font-bold tracking-tight leading-snug">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white leading-snug">
               Plan. Focus. Deliver.
             </h1>
-            <p className="mt-2.5 text-slate-300 text-sm">
-              Your calm, structured workspace for projects and daily execution.
+            <p className="mt-2.5 text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
+              Structured project management and team coordination built for daily execution.
             </p>
           </div>
 
-          <div className="relative z-10 mt-8 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm p-4 space-y-2.5">
-            <span className="block text-[11px] font-semibold uppercase tracking-wider text-teal-300">
-              Workflow Clarity
-            </span>
-            <div className="grid grid-cols-3 gap-2">
-              <div className="rounded-xl bg-slate-800/80 border border-white/10 p-2.5 text-center">
-                <span className="block text-[10px] text-sky-300">To Do</span>
-                <span className="text-xs font-semibold text-white">Prioritize</span>
+          <div className="mt-8 space-y-4">
+            <div className="rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-4 shadow-sm space-y-3">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Workspace Flow
+              </span>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-2.5 text-center">
+                  <span className="block text-[10px] font-semibold text-blue-700 dark:text-blue-400">
+                    To Do
+                  </span>
+                  <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                    Plan
+                  </span>
+                </div>
+                <div className="rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-2.5 text-center">
+                  <span className="block text-[10px] font-semibold text-amber-700 dark:text-amber-400">
+                    Active
+                  </span>
+                  <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                    Build
+                  </span>
+                </div>
+                <div className="rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-2.5 text-center">
+                  <span className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300">
+                    Done
+                  </span>
+                  <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                    Ship
+                  </span>
+                </div>
               </div>
-              <div className="rounded-xl bg-slate-800/80 border border-white/10 p-2.5 text-center">
-                <span className="block text-[10px] text-amber-300">Active</span>
-                <span className="text-xs font-semibold text-white">Execute</span>
-              </div>
-              <div className="rounded-xl bg-slate-800/80 border border-white/10 p-2.5 text-center">
-                <span className="block text-[10px] text-emerald-300">Done</span>
-                <span className="text-xs font-semibold text-white">Ship</span>
-              </div>
+            </div>
+
+            <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+              <CheckCircle2 className="w-4 h-4 text-blue-700 dark:text-blue-400 shrink-0" />
+              <span>Role-based access for Admin, Manager &amp; Employee</span>
             </div>
           </div>
         </div>
@@ -184,7 +215,7 @@ export default function LoginPage({ onLogin, onRegister, theme, onToggleTheme })
             {successMsg && (
               <div
                 role="status"
-                className="mb-4 rounded-xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 px-3.5 py-2.5 text-sm text-teal-800 dark:text-teal-300 font-medium"
+                className="mb-4 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-3.5 py-2.5 text-sm text-blue-800 dark:text-blue-300 font-medium"
               >
                 {successMsg}
               </div>
@@ -208,7 +239,7 @@ export default function LoginPage({ onLogin, onRegister, theme, onToggleTheme })
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Your full name"
-                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-teal-500/15 focus:border-teal-600 transition-all"
+                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-600/10 focus:border-blue-700 transition-all"
                       />
                     </div>
                   </div>
@@ -228,7 +259,7 @@ export default function LoginPage({ onLogin, onRegister, theme, onToggleTheme })
                         value={team}
                         onChange={(e) => setTeam(e.target.value)}
                         placeholder="e.g. Frontend, Backend, QA"
-                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-teal-500/15 focus:border-teal-600 transition-all"
+                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-600/10 focus:border-blue-700 transition-all"
                       />
                     </div>
                   </div>
@@ -251,7 +282,7 @@ export default function LoginPage({ onLogin, onRegister, theme, onToggleTheme })
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@worksphere.io"
                     autoComplete="email"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-teal-500/15 focus:border-teal-600 transition-all"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-600/10 focus:border-blue-700 transition-all"
                   />
                 </div>
               </div>
@@ -272,7 +303,7 @@ export default function LoginPage({ onLogin, onRegister, theme, onToggleTheme })
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={mode === 'register' ? 'Min 6 characters' : '••••••••'}
                     autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-teal-500/15 focus:border-teal-600 transition-all"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-600/10 focus:border-blue-700 transition-all"
                   />
                   <button
                     type="button"
@@ -288,7 +319,7 @@ export default function LoginPage({ onLogin, onRegister, theme, onToggleTheme })
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 hover:from-teal-800 hover:to-emerald-700 disabled:opacity-60 text-white font-semibold text-sm shadow-lg shadow-teal-700/20 flex items-center justify-center gap-2 transition-all"
+                className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-700 disabled:opacity-60 text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition-colors"
               >
                 <span>
                   {submitting

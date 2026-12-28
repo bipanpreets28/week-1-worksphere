@@ -4,7 +4,6 @@ import {
   Check,
   Clock,
   Copy,
-  Download,
   Edit3,
   FolderKanban,
   KeyRound,
@@ -24,47 +23,6 @@ const ROLE_STYLES = {
   MANAGER: 'bg-teal-700 text-white',
   EMPLOYEE: 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300',
 };
-
-function downloadTeamBriefFile(team, memberObjects, assignedProject) {
-  const lines = [
-    `WORKSPHERE — PROJECT TEAM BRIEF`,
-    `========================================`,
-    `Team Name:       ${team.name}`,
-    `Department:      ${team.department || 'Engineering'}`,
-    `Created By:      ${team.createdBy || 'Manager'}`,
-    `Team Lead:       ${team.leadName} (${team.leadEmail})`,
-    `Assigned Project:${team.assignedProjectName ? ` ${team.assignedProjectName}` : ' None assigned'}${
-      assignedProject ? ` [${assignedProject.status}]` : ''
-    }`,
-    ``,
-    `SHARED PROJECT NOTES / DETAILS`,
-    `----------------------------------------`,
-    team.sharedBrief ? team.sharedBrief : 'No additional project notes shared yet.',
-    ``,
-    `TEAM MEMBERS (${memberObjects.length})`,
-    `----------------------------------------`,
-    ...memberObjects.map(
-      (m) =>
-        `- ${m.fullName} | ${m.email} | ${m.role}${
-          m.email.toLowerCase() === team.leadEmail.toLowerCase() ? ' [TEAM LEAD]' : ''
-        }`
-    ),
-    ``,
-  ];
-
-  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  const safeName = `${team.name}-${team.assignedProjectName || 'brief'}`
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-');
-  link.href = url;
-  link.download = `${safeName}.txt`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
 
 export default function TeamView({
   users,
@@ -632,16 +590,6 @@ export default function TeamView({
                         </div>
 
                         <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => downloadTeamBriefFile(t, memberObjects, assignedProj)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold"
-                            title="Download & save team project brief"
-                          >
-                            <Download className="w-3.5 h-3.5" />
-                            Save / Download
-                          </button>
-
                           {isManager && (
                             <>
                               <button
