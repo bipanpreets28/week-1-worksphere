@@ -302,21 +302,21 @@ export default function TeamView({
           </p>
         </div>
 
-        <div className="inline-flex p-1 rounded-xl bg-zinc-200/80 dark:bg-[#1C1C20] border border-zinc-300/60 dark:border-zinc-800 self-start">
+        <div className="grid grid-cols-2 sm:inline-flex p-1 rounded-xl bg-zinc-200/80 dark:bg-[#1C1C20] border border-zinc-300/60 dark:border-zinc-800 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => {
               setSubTab('squads');
               setError('');
             }}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               subTab === 'squads'
                 ? 'bg-[#F7F7F9] dark:bg-[#111113] text-zinc-900 dark:text-white shadow-sm'
                 : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
-            <Users className="w-3.5 h-3.5" />
-            Project Teams ({teams.length})
+            <Users className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">Project Teams ({teams.length})</span>
           </button>
           <button
             type="button"
@@ -324,16 +324,16 @@ export default function TeamView({
               setSubTab('members');
               setError('');
             }}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               subTab === 'members'
                 ? 'bg-[#F7F7F9] dark:bg-[#111113] text-zinc-900 dark:text-white shadow-sm'
                 : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            Members &amp; Approvals
+            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">Members</span>
             {canManageTeam && pendingUsers.length > 0 && (
-              <span className="ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-zinc-950">
+              <span className="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-zinc-950 shrink-0">
                 {pendingUsers.length}
               </span>
             )}
@@ -657,7 +657,7 @@ export default function TeamView({
                                 key={m.email}
                                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-[#EFEFF2]/80 dark:bg-[#1C1C20] px-3 py-2"
                               >
-                                <div className="min-w-0">
+                                <div className="min-w-0 flex-1">
                                   <div className="flex items-center gap-1.5">
                                     <span className="text-xs font-semibold text-zinc-900 dark:text-white truncate">
                                       {m.fullName}

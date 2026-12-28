@@ -81,26 +81,28 @@ export default function LoginPage({ onLogin, onRegister, theme, onToggleTheme })
   };
 
   return (
-    <div className="min-h-screen bg-[#EFEFF1] dark:bg-[#0B0B0D] flex items-center justify-center p-4 sm:p-8 relative transition-colors">
-      {/* Subtle Theme Toggle */}
-      <button
-        type="button"
-        onClick={onToggleTheme}
-        aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-        className="absolute top-5 right-5 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FAFAFA] dark:bg-[#18181B] border border-zinc-300/80 dark:border-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-200 shadow-sm hover:bg-white dark:hover:bg-zinc-800 transition-colors"
-      >
-        {theme === 'dark' ? (
-          <Sun className="w-4 h-4 text-amber-400" />
-        ) : (
-          <Moon className="w-4 h-4 text-zinc-600" />
-        )}
-        <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
-      </button>
+    <div className="min-h-screen bg-[#EFEFF1] dark:bg-[#0B0B0D] flex flex-col items-center justify-center p-3 sm:p-8 relative overflow-x-clip transition-colors">
+      {/* Top Bar / Subtle Theme Toggle */}
+      <div className="w-full max-w-5xl flex justify-end mb-3 sm:mb-0 sm:w-auto sm:absolute sm:top-5 sm:right-5 z-20">
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FAFAFA] dark:bg-[#18181B] border border-zinc-300/80 dark:border-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-200 shadow-sm hover:bg-white dark:hover:bg-zinc-800 transition-colors"
+        >
+          {theme === 'dark' ? (
+            <Sun className="w-4 h-4 text-amber-400" />
+          ) : (
+            <Moon className="w-4 h-4 text-zinc-600" />
+          )}
+          <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+        </button>
+      </div>
 
       {/* Outer Soft Frame */}
-      <div className="w-full max-w-5xl rounded-3xl bg-[#F5F5F7] dark:bg-[#131316] border border-zinc-200/90 dark:border-zinc-800/90 shadow-xl shadow-black/5 dark:shadow-black/50 p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <div className="w-full max-w-5xl rounded-2xl sm:rounded-3xl bg-[#F5F5F7] dark:bg-[#131316] border border-zinc-200/90 dark:border-zinc-800/90 shadow-xl shadow-black/5 dark:shadow-black/50 p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
         {/* Left Clean Form Side */}
-        <div className="lg:col-span-6 flex flex-col justify-center px-4 py-6 sm:px-10 sm:py-10">
+        <div className="lg:col-span-6 flex flex-col justify-center px-2 py-4 sm:px-10 sm:py-10">
           <div className="max-w-sm w-full mx-auto">
             {/* Brand Mark */}
             <div className="flex items-center gap-2.5 mb-7">
@@ -291,16 +293,16 @@ export default function LoginPage({ onLogin, onRegister, theme, onToggleTheme })
         </div>
 
         {/* Right Matte Obsidian Architectural Card (Arcana-inspired, zero purple) */}
-        <div className="lg:col-span-6 rounded-2xl bg-[#111113] border border-zinc-800/90 text-zinc-100 p-7 sm:p-9 flex flex-col justify-between relative overflow-hidden min-h-[420px]">
+        <div className="lg:col-span-6 rounded-2xl bg-[#111113] border border-zinc-800/90 text-zinc-100 p-5 sm:p-9 flex flex-col justify-between relative overflow-hidden min-h-[280px] sm:min-h-[360px] lg:min-h-[420px]">
           {/* Subtle diagonal metallic warm-bronze light lines */}
           <div className="absolute -right-12 -top-12 w-72 h-2 rotate-[-38deg] bg-gradient-to-r from-transparent via-amber-400/20 to-transparent pointer-events-none" />
           <div className="absolute right-10 top-10 w-56 h-[1px] rotate-[-38deg] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
 
           {/* Geometric Emblem */}
-          <div className="relative z-10 flex justify-center pt-2 pb-4">
+          <div className="relative z-10 flex justify-center pt-1 pb-2 sm:pt-2 sm:pb-4">
             <svg
               viewBox="0 0 120 88"
-              className="w-36 h-24 text-zinc-700/80"
+              className="w-24 h-16 sm:w-32 sm:h-20 lg:w-36 lg:h-24 text-zinc-700/80"
               fill="currentColor"
               aria-hidden="true"
             >

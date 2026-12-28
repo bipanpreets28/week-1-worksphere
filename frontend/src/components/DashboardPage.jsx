@@ -148,7 +148,7 @@ export default function DashboardPage({
       : 'Focus on your assigned sprint tasks and update progress cleanly.';
 
   return (
-    <div className="min-h-screen bg-[#EFEFF1] dark:bg-[#0B0B0D] flex flex-col lg:flex-row transition-colors">
+    <div className="min-h-screen bg-[#EFEFF1] dark:bg-[#0B0B0D] flex flex-col lg:flex-row overflow-x-clip transition-colors">
       {mobileMenuOpen && (
         <div
           className="fixed inset-0 bg-black/50 z-30 lg:hidden"
@@ -158,12 +158,13 @@ export default function DashboardPage({
 
       {/* Sidebar (matches Login Matte Obsidian Showcase) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#111113] text-zinc-100 border-r border-zinc-800/90 flex flex-col justify-between relative overflow-hidden transform transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 shrink-0 bg-[#111113] text-zinc-100 border-r border-zinc-800/90 transform transition-transform duration-200 lg:static lg:translate-x-0 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="absolute -right-14 -top-10 w-52 h-1.5 rotate-[-38deg] bg-gradient-to-r from-transparent via-amber-400/20 to-transparent pointer-events-none" />
-        <div className="relative z-10">
+        <div className="relative h-full flex flex-col justify-between overflow-y-auto overflow-x-hidden">
+          <div className="absolute -right-14 -top-10 w-52 h-1.5 rotate-[-38deg] bg-gradient-to-r from-transparent via-amber-400/20 to-transparent pointer-events-none" />
+          <div className="relative z-10">
           <div className="h-16 px-5 flex items-center justify-between border-b border-zinc-800/90">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center relative shadow-sm">
@@ -252,26 +253,27 @@ export default function DashboardPage({
             <LogOut className="w-4 h-4" />
             Sign Out
           </button>
+          </div>
         </div>
       </aside>
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-[#F7F7F9]/95 dark:bg-[#131316]/95 backdrop-blur border-b border-zinc-200/90 dark:border-zinc-800/90 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-20 transition-colors">
-          <div className="flex items-center gap-3">
+        <header className="h-16 bg-[#F7F7F9]/95 dark:bg-[#131316]/95 backdrop-blur border-b border-zinc-200/90 dark:border-zinc-800/90 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 sticky top-0 z-20 transition-colors">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-[#EAEAEF] dark:hover:bg-zinc-800"
+              className="lg:hidden p-2 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-[#EAEAEF] dark:hover:bg-zinc-800 shrink-0"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-white capitalize">
+            <h1 className="text-base sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-white capitalize truncate">
               {activeNav}
             </h1>
             <span
-              className={`hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+              className={`hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0 ${
                 ROLE_BADGE_STYLES[currentUser.role] || ROLE_BADGE_STYLES.EMPLOYEE
               }`}
             >
@@ -279,9 +281,9 @@ export default function DashboardPage({
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0">
             {activeNav === 'dashboard' && (
-              <div className="relative w-32 sm:w-56">
+              <div className="hidden sm:block relative w-48 md:w-56">
                 <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="search"
@@ -409,11 +411,26 @@ export default function DashboardPage({
 
               {/* Interactive Kanban Board */}
               <section aria-label="Kanban board" className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-base font-bold text-zinc-900 dark:text-white">
-                    Interactive Kanban Board
-                  </h3>
-                  <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-base font-bold text-zinc-900 dark:text-white">
+                      Interactive Kanban Board
+                    </h3>
+                    <span className="sm:hidden text-[11px] text-zinc-500 dark:text-zinc-400">
+                      Tap status to move
+                    </span>
+                  </div>
+                  <div className="sm:hidden relative w-full">
+                    <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Filter tasks..."
+                      className="w-full pl-9 pr-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#F7F7F9] dark:bg-[#16161A] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"
+                    />
+                  </div>
+                  <span className="hidden sm:inline text-xs text-zinc-500 dark:text-zinc-400">
                     Drag cards or click status buttons to move
                   </span>
                 </div>
@@ -477,32 +494,34 @@ export default function DashboardPage({
                                 }}
                                 className="bg-[#F7F7F9] dark:bg-[#18181D] rounded-xl border border-zinc-200/90 dark:border-zinc-800 p-3.5 shadow-sm hover:border-amber-500/70 dark:hover:border-amber-500/60 hover:shadow transition-all cursor-grab active:cursor-grabbing"
                               >
-                                <div className="flex items-center justify-between gap-2 mb-2">
-                                  <span className="text-[11px] font-semibold text-zinc-400 dark:text-zinc-500">
+                                <div className="flex items-center justify-between gap-2 mb-2 min-w-0">
+                                  <span className="text-[11px] font-semibold text-zinc-400 dark:text-zinc-500 truncate min-w-0">
                                     WS-{task.id} • {task.project || 'WorkSphere'}
                                   </span>
                                   <span
-                                    className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${
+                                    className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border shrink-0 ${
                                       PRIORITY_STYLES[task.priority] || PRIORITY_STYLES.MEDIUM
                                     }`}
                                   >
                                     {task.priority}
                                   </span>
                                 </div>
-                                <h5 className="font-semibold text-sm text-zinc-900 dark:text-white">
+                                <h5 className="font-semibold text-sm text-zinc-900 dark:text-white break-words">
                                   {task.title}
                                 </h5>
                                 {task.description && (
-                                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
+                                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed break-words">
                                     {task.description}
                                   </p>
                                 )}
 
-                                <div className="mt-3 pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between gap-2">
-                                  <span className="inline-flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
-                                    <Calendar className="w-3.5 h-3.5" />
-                                    {task.assignee}
-                                    {task.dueDate ? ` • Due ${task.dueDate}` : ''}
+                                <div className="mt-3 pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between gap-2 min-w-0">
+                                  <span className="inline-flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400 truncate min-w-0">
+                                    <Calendar className="w-3.5 h-3.5 shrink-0" />
+                                    <span className="truncate">
+                                      {task.assignee}
+                                      {task.dueDate ? ` • Due ${task.dueDate}` : ''}
+                                    </span>
                                   </span>
                                   <span className="w-6 h-6 rounded-full bg-[#18181B] dark:bg-zinc-700 text-amber-300 text-[10px] font-bold flex items-center justify-center shrink-0">
                                     {toInitials(task.assignee)}
