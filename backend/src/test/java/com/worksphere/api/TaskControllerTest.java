@@ -134,6 +134,25 @@ class TaskControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.role").value("EMPLOYEE"));
 
+        String nonWorkspaceSignup = """
+                {
+                  "fullName": "Outside User",
+                  "email": "outside@gmail.com",
+                  "password": "User@123",
+                  "team": "Design"
+                }
+                """;
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(nonWorkspaceSignup))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"outside@gmail.com\",\"password\":\"User@123\"}"))
+                .andExpect(status().isForbidden());
+
         String signupPayload = """
                 {
                   "fullName": "Neha Joshi",

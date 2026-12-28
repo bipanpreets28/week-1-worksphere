@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import LoginPage from './components/LoginPage';
 import DashboardPage from './components/DashboardPage';
+import { isWorkspaceEmail, REQUIRED_EMAIL_DOMAIN } from './utils/workspaceEmail';
 import {
   INITIAL_PROJECTS,
   INITIAL_TASKS,
@@ -36,7 +37,9 @@ const THEME_STORAGE_KEY = 'worksphere_theme';
 function loadSavedUser() {
   try {
     const raw = localStorage.getItem(SESSION_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return isWorkspaceEmail(parsed?.email) ? parsed : null;
   } catch {
     return null;
   }
@@ -218,6 +221,9 @@ export default function App() {
       throw new Error('Managers can only add Employees.');
     }
     const cleanEmail = payload.email.trim().toLowerCase();
+    if (!isWorkspaceEmail(cleanEmail)) {
+      throw new Error(`Only ${REQUIRED_EMAIL_DOMAIN} email addresses are allowed.`);
+    }
     if (users.some((u) => u.email.toLowerCase() === cleanEmail)) {
       throw new Error(`A member with email '${cleanEmail}' already exists.`);
     }
@@ -241,6 +247,11 @@ export default function App() {
 
   const handleRegister = async (payload) => {
     const cleanEmail = payload.email.trim().toLowerCase();
+    if (!isWorkspaceEmail(cleanEmail)) {
+      throw new Error(
+        `Account creation requires a ${REQUIRED_EMAIL_DOMAIN} email (e.g. yourname${REQUIRED_EMAIL_DOMAIN}).`
+      );
+    }
     try {
       const created = await registerWithApi(payload);
       setApiConnected(true);
@@ -284,6 +295,11 @@ export default function App() {
   };
 
   const handleLogin = async (email, password) => {
+    if (!isWorkspaceEmail(email)) {
+      throw new Error(
+        `Only ${REQUIRED_EMAIL_DOMAIN} accounts can sign in (e.g. yourname${REQUIRED_EMAIL_DOMAIN}).`
+      );
+    }
     try {
       const authenticated = await loginWithApi(email, password);
       setApiConnected(true);

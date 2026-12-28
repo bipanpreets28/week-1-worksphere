@@ -9,6 +9,7 @@ import {
   Sun,
   User,
 } from 'lucide-react';
+import { isWorkspaceEmail, REQUIRED_EMAIL_DOMAIN } from '../utils/workspaceEmail';
 
 export default function LoginPage({ onLogin, onRegister, theme, onToggleTheme }) {
   const [mode, setMode] = useState('login');
@@ -38,7 +39,15 @@ export default function LoginPage({ onLogin, onRegister, theme, onToggleTheme })
       return;
     }
     if (!email.trim() || !email.includes('@')) {
-      setError('Please enter a valid email address.');
+      setError(`Please enter a valid ${REQUIRED_EMAIL_DOMAIN} email address.`);
+      return;
+    }
+    if (!isWorkspaceEmail(email)) {
+      setError(
+        mode === 'register'
+          ? `Account creation requires a ${REQUIRED_EMAIL_DOMAIN} email (e.g. yourname${REQUIRED_EMAIL_DOMAIN}).`
+          : `Only ${REQUIRED_EMAIL_DOMAIN} accounts can sign in (e.g. yourname${REQUIRED_EMAIL_DOMAIN}).`
+      );
       return;
     }
     if (mode === 'register' && password.length < 6) {
@@ -198,7 +207,7 @@ export default function LoginPage({ onLogin, onRegister, theme, onToggleTheme })
                   htmlFor="email"
                   className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5"
                 >
-                  Email Address
+                  WorkSphere Email Address
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -207,11 +216,20 @@ export default function LoginPage({ onLogin, onRegister, theme, onToggleTheme })
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@worksphere.io"
+                    placeholder={`yourname${REQUIRED_EMAIL_DOMAIN}`}
                     autoComplete="email"
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:bg-white dark:focus:bg-[#222226] focus:outline-none focus:ring-2 focus:ring-zinc-900/15 dark:focus:ring-zinc-400/20 focus:border-zinc-500 transition-all"
                   />
                 </div>
+                {email.includes('@') && !isWorkspaceEmail(email) ? (
+                  <p className="mt-1.5 text-[11px] font-medium text-rose-700 dark:text-rose-400">
+                    Your email must end with <strong>{REQUIRED_EMAIL_DOMAIN}</strong> (example: yourname{REQUIRED_EMAIL_DOMAIN}).
+                  </p>
+                ) : (
+                  <p className="mt-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                    Only <strong>{REQUIRED_EMAIL_DOMAIN}</strong> emails are accepted (e.g. yourname{REQUIRED_EMAIL_DOMAIN}).
+                  </p>
+                )}
               </div>
 
               <div>

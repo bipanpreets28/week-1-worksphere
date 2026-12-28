@@ -17,6 +17,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { isWorkspaceEmail, REQUIRED_EMAIL_DOMAIN } from '../utils/workspaceEmail';
 
 const ROLE_STYLES = {
   ADMIN: 'bg-[#18181B] dark:bg-zinc-100 text-white dark:text-zinc-900',
@@ -198,7 +199,11 @@ export default function TeamView({
       return;
     }
     if (!email.trim() || !email.includes('@')) {
-      setError('Please enter a valid email address.');
+      setError(`Please enter a valid ${REQUIRED_EMAIL_DOMAIN} email address.`);
+      return;
+    }
+    if (!isWorkspaceEmail(email)) {
+      setError(`Email must end with ${REQUIRED_EMAIL_DOMAIN} (e.g. name${REQUIRED_EMAIL_DOMAIN}).`);
       return;
     }
     if (password.length < 6) {
@@ -808,6 +813,9 @@ export default function TeamView({
               <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
                 {isAdmin ? 'Add New Team Member' : 'Add New Employee'}
               </h3>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                Work email must end with <strong>{REQUIRED_EMAIL_DOMAIN}</strong> (e.g. alex{REQUIRED_EMAIL_DOMAIN}).
+              </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 <input
                   type="text"
@@ -818,7 +826,7 @@ export default function TeamView({
                 />
                 <input
                   type="email"
-                  placeholder="Work email *"
+                  placeholder={`name${REQUIRED_EMAIL_DOMAIN} *`}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="px-3 py-2 rounded-xl border border-zinc-300/80 dark:border-zinc-700/80 bg-[#FAFAFA] dark:bg-[#1C1C20] text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/30 focus:border-amber-600"

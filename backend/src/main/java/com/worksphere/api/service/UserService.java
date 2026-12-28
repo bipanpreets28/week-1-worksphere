@@ -17,6 +17,7 @@ import java.util.Set;
 @Service
 public class UserService {
 
+    public static final String REQUIRED_EMAIL_DOMAIN = "@worksphere.io";
     private static final Set<String> ALLOWED_ROLES = Set.of("ADMIN", "MANAGER", "EMPLOYEE");
     private static final Set<String> ALLOWED_APPROVAL_STATUSES = Set.of("APPROVED", "REJECTED");
 
@@ -25,6 +26,28 @@ public class UserService {
 
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
+    }
+
+    public boolean isWorkspaceEmail(String rawEmail) {
+        if (rawEmail == null) {
+            return false;
+        }
+        String normalized = rawEmail.trim().toLowerCase();
+        int atIndex = normalized.indexOf('@');
+        return atIndex > 0
+                && !normalized.contains(" ")
+                && normalized.endsWith(REQUIRED_EMAIL_DOMAIN)
+                && normalized.indexOf('@', atIndex + 1) == -1
+                && atIndex == normalized.length() - REQUIRED_EMAIL_DOMAIN.length();
+    }
+
+    public String normalizeAndValidateWorkspaceEmail(String rawEmail) {
+        if (!isWorkspaceEmail(rawEmail)) {
+            throw new IllegalArgumentException(
+                    "Only @worksphere.io email addresses are allowed (e.g. yourname@worksphere.io)."
+            );
+        }
+        return rawEmail.trim().toLowerCase();
     }
 
     public List<User> getAllUsers() {
@@ -50,7 +73,7 @@ public class UserService {
     }
 
     public User registerPendingUser(RegisterRequest request) {
-        String normalizedEmail = request.getEmail().trim().toLowerCase();
+        String normalizedEmail = normalizeAndValidateWorkspaceEmail(request.getEmail());
         if (userRepository.findByEmailIgnoreCase(normalizedEmail).isPresent()) {
             throw new IllegalArgumentException("An account or request with email '" + normalizedEmail + "' already exists.");
         }
@@ -73,7 +96,7 @@ public class UserService {
     }
 
     public User createUser(CreateUserRequest request) {
-        String normalizedEmail = request.getEmail().trim().toLowerCase();
+        String normalizedEmail = normalizeAndValidateWorkspaceEmail(request.getEmail());
         if (userRepository.findByEmailIgnoreCase(normalizedEmail).isPresent()) {
             throw new IllegalArgumentException("A member with email '" + normalizedEmail + "' already exists.");
         }

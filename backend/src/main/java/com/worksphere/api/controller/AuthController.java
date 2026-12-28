@@ -40,6 +40,11 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request) {
+        if (!userService.isWorkspaceEmail(request.getEmail())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("status", 403, "error", "Forbidden", "message", "Only @worksphere.io accounts can sign in (e.g. yourname@worksphere.io)."));
+        }
+
         Optional<User> matched = userService.authenticate(request.getEmail(), request.getPassword());
         if (matched.isEmpty()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
@@ -62,6 +67,10 @@ public class AuthController {
 
     @PatchMapping("/password")
     public ResponseEntity<?> changeOwnPassword(@Valid @RequestBody ChangeOwnPasswordRequest request) {
+        if (!userService.isWorkspaceEmail(request.getEmail())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("status", 403, "error", "Forbidden", "message", "Only @worksphere.io accounts are allowed."));
+        }
         Optional<User> matched = userService.authenticate(request.getEmail(), request.getCurrentPassword());
         if (matched.isEmpty()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
