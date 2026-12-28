@@ -14,6 +14,7 @@ export const INITIAL_USERS = [
     email: 'admin@worksphere.io',
     role: 'ADMIN',
     team: 'Platform Ops',
+    accountStatus: 'APPROVED',
     demoPassword: 'Admin@101',
   },
   {
@@ -22,6 +23,7 @@ export const INITIAL_USERS = [
     email: 'manager@worksphere.io',
     role: 'MANAGER',
     team: 'Engineering',
+    accountStatus: 'APPROVED',
     demoPassword: 'Manager@202',
   },
   {
@@ -30,6 +32,7 @@ export const INITIAL_USERS = [
     email: 'rohan@worksphere.io',
     role: 'EMPLOYEE',
     team: 'Frontend',
+    accountStatus: 'APPROVED',
     demoPassword: 'Rohan@303',
   },
   {
@@ -38,6 +41,7 @@ export const INITIAL_USERS = [
     email: 'sneha@worksphere.io',
     role: 'EMPLOYEE',
     team: 'Backend',
+    accountStatus: 'APPROVED',
     demoPassword: 'Sneha@404',
   },
   {
@@ -46,6 +50,7 @@ export const INITIAL_USERS = [
     email: 'kabir@worksphere.io',
     role: 'EMPLOYEE',
     team: 'QA & DevOps',
+    accountStatus: 'APPROVED',
     demoPassword: 'Kabir@505',
   },
 ];

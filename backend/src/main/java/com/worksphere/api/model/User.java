@@ -9,7 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 /**
- * JPA entity representing a WorkSphere workspace member and their current role.
+ * JPA entity representing a WorkSphere workspace member, role, and approval status.
  */
 @Entity
 @Table(name = "users")
@@ -31,6 +31,9 @@ public class User {
     @Column(nullable = false, length = 100)
     private String team;
 
+    @Column(length = 30)
+    private String accountStatus = "APPROVED";
+
     @JsonIgnore
     @Column(length = 255)
     private String passwordHash;
@@ -44,11 +47,17 @@ public class User {
         this.email = email;
         this.role = role;
         this.team = team;
+        this.accountStatus = "APPROVED";
     }
 
     public User(Long id, String fullName, String email, String role, String team, String passwordHash) {
         this(id, fullName, email, role, team);
         this.passwordHash = passwordHash;
+    }
+
+    public User(Long id, String fullName, String email, String role, String team, String accountStatus, String passwordHash) {
+        this(id, fullName, email, role, team, passwordHash);
+        this.accountStatus = accountStatus == null ? "APPROVED" : accountStatus;
     }
 
     public Long getId() {
@@ -89,6 +98,14 @@ public class User {
 
     public void setTeam(String team) {
         this.team = team;
+    }
+
+    public String getAccountStatus() {
+        return accountStatus == null ? "APPROVED" : accountStatus;
+    }
+
+    public void setAccountStatus(String accountStatus) {
+        this.accountStatus = accountStatus;
     }
 
     public String getPasswordHash() {

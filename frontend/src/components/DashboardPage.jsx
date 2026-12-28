@@ -77,6 +77,7 @@ export default function DashboardPage({
   onDeleteTask,
   onAddUser,
   onChangeUserRole,
+  onDecideApproval,
   onResetPassword,
   onChangeOwnPassword,
   onRemoveUser,
@@ -99,6 +100,12 @@ export default function DashboardPage({
   const [passwordErr, setPasswordErr] = useState('');
 
   const canDeleteTasks = currentUser.role === 'ADMIN' || currentUser.role === 'MANAGER';
+  const canManageTeam = currentUser.role === 'ADMIN' || currentUser.role === 'MANAGER';
+  const pendingCount = users.filter((u) => u.accountStatus === 'PENDING').length;
+  const approvedUsers = useMemo(
+    () => users.filter((u) => (u.accountStatus || 'APPROVED') === 'APPROVED'),
+    [users]
+  );
 
   const handleNavClick = (id) => {
     setActiveNav(id);
@@ -189,6 +196,11 @@ export default function DashboardPage({
                     <Icon className="w-4 h-4" />
                     <span>{item.label}</span>
                   </span>
+                  {item.id === 'team' && canManageTeam && pendingCount > 0 && (
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">
+                      {pendingCount}
+                    </span>
+                  )}
                   {item.id === 'history' &&
                     (history.tasks.length > 0 || history.projects.length > 0) && (
                       <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-700 text-slate-100">
@@ -557,6 +569,7 @@ export default function DashboardPage({
               currentUser={currentUser}
               onAddUser={onAddUser}
               onChangeUserRole={onChangeUserRole}
+              onDecideApproval={onDecideApproval}
               onResetPassword={onResetPassword}
               onRemoveUser={onRemoveUser}
             />
@@ -565,7 +578,7 @@ export default function DashboardPage({
           {activeNav === 'tasks' && (
             <TasksView
               tasks={tasks}
-              users={users}
+              users={approvedUsers}
               projects={projects}
               currentUser={currentUser}
               onCreateTask={onCreateTask}
@@ -575,7 +588,7 @@ export default function DashboardPage({
           )}
 
           {activeNav === 'reports' && (
-            <ReportsView tasks={tasks} users={users} projects={projects} />
+            <ReportsView tasks={tasks} users={approvedUsers} projects={projects} />
           )}
 
           {activeNav === 'history' && (

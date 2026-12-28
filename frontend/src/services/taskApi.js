@@ -60,12 +60,31 @@ export function deleteTaskInApi(taskId, requesterRole, requesterName) {
   }, 4000);
 }
 
+export function registerWithApi(payload) {
+  return requestWithTimeout(`${API_BASE_URL}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  }, 5000);
+}
+
 export function loginWithApi(email, password) {
   return requestWithTimeout(`${API_BASE_URL}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
   }, 5000);
+}
+
+export function decideUserApprovalInApi(userId, status, requesterRole) {
+  return requestWithTimeout(`${API_BASE_URL}/api/users/${userId}/approval`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-User-Role': requesterRole,
+    },
+    body: JSON.stringify({ status }),
+  }, 4000);
 }
 
 export function changeOwnPasswordInApi(email, currentPassword, newPassword) {

@@ -90,36 +90,83 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$.role").value("MANAGER"));
 
         mockMvc.perform(delete("/api/users/5")
+                        .header("X-User-Role", "EMPLOYEE"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(delete("/api/users/2")
                         .header("X-User-Role", "MANAGER"))
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(delete("/api/users/5")
-                        .header("X-User-Role", "ADMIN"))
+                        .header("X-User-Role", "MANAGER"))
                 .andExpect(status().isOk());
 
-        String newMemberPayload = """
+        String managerAddingManager = """
                 {
-                  "fullName": "Neha Joshi",
-                  "email": "neha@worksphere.io",
-                  "password": "Neha@789",
-                  "role": "EMPLOYEE",
-                  "team": "Design"
+                  "fullName": "Blocked Manager",
+                  "email": "blockedmgr@worksphere.io",
+                  "password": "Pass@123",
+                  "role": "MANAGER",
+                  "team": "Ops"
                 }
                 """;
 
         mockMvc.perform(post("/api/users")
                         .header("X-User-Role", "MANAGER")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(newMemberPayload))
+                        .content(managerAddingManager))
                 .andExpect(status().isForbidden());
 
+        String managerAddingEmployee = """
+                {
+                  "fullName": "Ravi Kumar",
+                  "email": "ravi@worksphere.io",
+                  "password": "Ravi@123",
+                  "role": "EMPLOYEE",
+                  "team": "QA"
+                }
+                """;
+
         mockMvc.perform(post("/api/users")
-                        .header("X-User-Role", "ADMIN")
+                        .header("X-User-Role", "MANAGER")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(newMemberPayload))
+                        .content(managerAddingEmployee))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.email").value("neha@worksphere.io"))
                 .andExpect(jsonPath("$.role").value("EMPLOYEE"));
+
+        String signupPayload = """
+                {
+                  "fullName": "Neha Joshi",
+                  "email": "neha@worksphere.io",
+                  "password": "Neha@789",
+                  "team": "Design"
+                }
+                """;
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(signupPayload))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.accountStatus").value("PENDING"))
+                .andExpect(jsonPath("$.role").value("EMPLOYEE"));
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"neha@worksphere.io\",\"password\":\"Neha@789\"}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(patch("/api/users/7/approval")
+                        .header("X-User-Role", "EMPLOYEE")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"APPROVED\"}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(patch("/api/users/7/approval")
+                        .header("X-User-Role", "MANAGER")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"APPROVED\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accountStatus").value("APPROVED"));
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)

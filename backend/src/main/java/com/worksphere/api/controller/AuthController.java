@@ -2,6 +2,7 @@ package com.worksphere.api.controller;
 
 import com.worksphere.api.dto.ChangeOwnPasswordRequest;
 import com.worksphere.api.dto.LoginRequest;
+import com.worksphere.api.dto.RegisterRequest;
 import com.worksphere.api.model.User;
 import com.worksphere.api.service.UserService;
 import jakarta.validation.Valid;
@@ -18,7 +19,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * REST endpoints for authenticating workspace users and updating own password.
+ * REST endpoints for registering, authenticating, and updating own password.
  */
 @RestController
 @RequestMapping("/api/auth")
@@ -31,6 +32,12 @@ public class AuthController {
         this.userService = userService;
     }
 
+    @PostMapping("/register")
+    public ResponseEntity<User> register(@Valid @RequestBody RegisterRequest request) {
+        User created = userService.registerPendingUser(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request) {
         Optional<User> matched = userService.authenticate(request.getEmail(), request.getPassword());
@@ -38,7 +45,19 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("status", 401, "error", "Unauthorized", "message", "Invalid email or password."));
         }
-        return ResponseEntity.ok(matched.get());
+
+        User user = matched.get();
+        String accountStatus = user.getAccountStatus();
+        if ("PENDING".equalsIgnoreCase(accountStatus)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("status", 403, "error", "Forbidden", "message", "Your account is pending Manager or Admin approval."));
+        }
+        if ("REJECTED".equalsIgnoreCase(accountStatus)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("status", 403, "error", "Forbidden", "message", "Your account request was declined by a Manager or Admin."));
+        }
+
+        return ResponseEntity.ok(user);
     }
 
     @PatchMapping("/password")

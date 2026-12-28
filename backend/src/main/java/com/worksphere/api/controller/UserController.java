@@ -1,5 +1,6 @@
 package com.worksphere.api.controller;
 
+import com.worksphere.api.dto.ApprovalDecisionRequest;
 import com.worksphere.api.dto.CreateUserRequest;
 import com.worksphere.api.dto.UpdatePasswordRequest;
 import com.worksphere.api.dto.UpdateUserRoleRequest;
@@ -23,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * REST endpoints for listing, adding, removing, and managing user roles and passwords.
+ * REST endpoints for listing, adding, approving, removing, and managing users.
  */
 @RestController
 @RequestMapping("/api/users")
@@ -46,12 +47,41 @@ public class UserController {
             @RequestHeader(value = "X-User-Role", required = false) String requesterRole,
             @Valid @RequestBody CreateUserRequest request
     ) {
-        if (requesterRole == null || !"ADMIN".equalsIgnoreCase(requesterRole.trim())) {
+        boolean isAdmin = requesterRole != null && "ADMIN".equalsIgnoreCase(requesterRole.trim());
+        boolean isManager = requesterRole != null && "MANAGER".equalsIgnoreCase(requesterRole.trim());
+
+        if (!isAdmin && !isManager) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(Map.of("status", 403, "error", "Forbidden", "message", "Only an Admin can add new team members."));
+                    .body(Map.of("status", 403, "error", "Forbidden", "message", "Only an Admin or Manager can add team members."));
         }
+
+        String requestedRole = (request.getRole() == null || request.getRole().isBlank())
+                ? "EMPLOYEE"
+                : request.getRole().trim().toUpperCase();
+
+        if (isManager && !"EMPLOYEE".equals(requestedRole)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("status", 403, "error", "Forbidden", "message", "Managers can only add Employees. Only an Admin can assign Manager or Admin roles."));
+        }
+
         User created = userService.createUser(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    @PatchMapping("/{id}/approval")
+    public ResponseEntity<?> decideApproval(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Role", required = false) String requesterRole,
+            @Valid @RequestBody ApprovalDecisionRequest request
+    ) {
+        boolean isAdmin = requesterRole != null && "ADMIN".equalsIgnoreCase(requesterRole.trim());
+        boolean isManager = requesterRole != null && "MANAGER".equalsIgnoreCase(requesterRole.trim());
+        if (!isAdmin && !isManager) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("status", 403, "error", "Forbidden", "message", "Only a Manager or Admin can approve or reject signup requests."));
+        }
+        User updated = userService.updateApprovalStatus(id, request.getStatus());
+        return ResponseEntity.ok(updated);
     }
 
     @PatchMapping("/{id}/role")
@@ -87,10 +117,19 @@ public class UserController {
             @PathVariable Long id,
             @RequestHeader(value = "X-User-Role", required = false) String requesterRole
     ) {
-        if (requesterRole == null || !"ADMIN".equalsIgnoreCase(requesterRole.trim())) {
+        boolean isAdmin = requesterRole != null && "ADMIN".equalsIgnoreCase(requesterRole.trim());
+        boolean isManager = requesterRole != null && "MANAGER".equalsIgnoreCase(requesterRole.trim());
+        if (!isAdmin && !isManager) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(Map.of("status", 403, "error", "Forbidden", "message", "Only an Admin can remove team members."));
+                    .body(Map.of("status", 403, "error", "Forbidden", "message", "Only an Admin or Manager can remove team members."));
         }
+
+        User target = userService.findById(id);
+        if (isManager && !"EMPLOYEE".equalsIgnoreCase(target.getRole())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("status", 403, "error", "Forbidden", "message", "Managers can only remove Employees."));
+        }
+
         userService.deleteUser(id);
         return ResponseEntity.ok(Map.of("deletedUserId", id));
     }

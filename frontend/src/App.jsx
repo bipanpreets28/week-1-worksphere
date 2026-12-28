@@ -11,10 +11,12 @@ import {
   createProjectInApi,
   createTaskInApi,
   createUserInApi,
+  decideUserApprovalInApi,
   deleteProjectInApi,
   deleteTaskInApi,
   fetchWorkspaceData,
   loginWithApi,
+  registerWithApi,
   removeUserInApi,
   resetUserPasswordInApi,
   restoreProjectFromHistoryInApi,
@@ -202,8 +204,11 @@ export default function App() {
   };
 
   const handleAddUser = async (payload) => {
-    if (currentUser?.role !== 'ADMIN') {
-      throw new Error('Only an Admin can add new team members.');
+    if (currentUser?.role !== 'ADMIN' && currentUser?.role !== 'MANAGER') {
+      throw new Error('Only an Admin or Manager can add team members.');
+    }
+    if (currentUser?.role === 'MANAGER' && (payload.role || 'EMPLOYEE') !== 'EMPLOYEE') {
+      throw new Error('Managers can only add Employees.');
     }
     const cleanEmail = payload.email.trim().toLowerCase();
     if (users.some((u) => u.email.toLowerCase() === cleanEmail)) {
@@ -218,12 +223,57 @@ export default function App() {
       id: Date.now(),
       fullName: payload.fullName.trim(),
       email: cleanEmail,
-      role: payload.role || 'EMPLOYEE',
+      role: currentUser.role === 'ADMIN' ? payload.role || 'EMPLOYEE' : 'EMPLOYEE',
       team: payload.team?.trim() || 'Engineering',
+      accountStatus: 'APPROVED',
       demoPassword: payload.password,
     };
     setUsers((prev) => [...prev, localUser]);
     return localUser;
+  };
+
+  const handleRegister = async (payload) => {
+    const cleanEmail = payload.email.trim().toLowerCase();
+    try {
+      const created = await registerWithApi(payload);
+      setApiConnected(true);
+      setUsers((prev) => [...prev, created]);
+      return created;
+    } catch (err) {
+      if (err.isHttpError) {
+        setApiConnected(true);
+        throw err;
+      }
+      setApiConnected(false);
+      if (users.some((u) => u.email.toLowerCase() === cleanEmail)) {
+        throw new Error(`An account or request with email '${cleanEmail}' already exists.`);
+      }
+      const localPending = {
+        id: Date.now(),
+        fullName: payload.fullName.trim(),
+        email: cleanEmail,
+        role: 'EMPLOYEE',
+        team: payload.team?.trim() || 'Engineering',
+        accountStatus: 'PENDING',
+        demoPassword: payload.password,
+      };
+      setUsers((prev) => [...prev, localPending]);
+      return localPending;
+    }
+  };
+
+  const handleDecideApproval = async (userId, status) => {
+    if (currentUser?.role !== 'ADMIN' && currentUser?.role !== 'MANAGER') {
+      throw new Error('Only a Manager or Admin can approve or reject requests.');
+    }
+    if (apiConnected) {
+      const updated = await decideUserApprovalInApi(userId, status, currentUser.role);
+      setUsers((prev) => prev.map((u) => (u.id === userId ? updated : u)));
+      return updated;
+    }
+    setUsers((prev) =>
+      prev.map((u) => (u.id === userId ? { ...u, accountStatus: status } : u))
+    );
   };
 
   const handleLogin = async (email, password) => {
@@ -243,6 +293,12 @@ export default function App() {
       const matched = users.find((u) => u.email.toLowerCase() === cleanEmail);
       if (!matched || matched.demoPassword !== password) {
         throw new Error('Invalid email or password.');
+      }
+      if (matched.accountStatus === 'PENDING') {
+        throw new Error('Your account is pending Manager or Admin approval.');
+      }
+      if (matched.accountStatus === 'REJECTED') {
+        throw new Error('Your account request was declined by a Manager or Admin.');
       }
       setAndPersistUser(matched);
       return matched;
@@ -345,11 +401,15 @@ export default function App() {
   };
 
   const handleRemoveUser = async (userId) => {
-    if (currentUser?.role !== 'ADMIN') {
-      throw new Error('Only an Admin can remove team members.');
+    if (currentUser?.role !== 'ADMIN' && currentUser?.role !== 'MANAGER') {
+      throw new Error('Only an Admin or Manager can remove team members.');
+    }
+    const target = users.find((u) => u.id === userId);
+    if (currentUser.role === 'MANAGER' && target?.role !== 'EMPLOYEE') {
+      throw new Error('Managers can only remove Employees.');
     }
     if (currentUser.id === userId) {
-      throw new Error('You cannot remove the active logged-in Admin account.');
+      throw new Error('You cannot remove the active logged-in account.');
     }
     if (apiConnected) {
       await removeUserInApi(userId, currentUser.role);
@@ -421,7 +481,14 @@ export default function App() {
   };
 
   if (!currentUser) {
-    return <LoginPage onLogin={handleLogin} theme={theme} onToggleTheme={toggleTheme} />;
+    return (
+      <LoginPage
+        onLogin={handleLogin}
+        onRegister={handleRegister}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
+    );
   }
 
   return (
@@ -441,6 +508,7 @@ export default function App() {
       onDeleteTask={handleDeleteTask}
       onAddUser={handleAddUser}
       onChangeUserRole={handleChangeUserRole}
+      onDecideApproval={handleDecideApproval}
       onResetPassword={handleResetPassword}
       onChangeOwnPassword={handleChangeOwnPassword}
       onRemoveUser={handleRemoveUser}

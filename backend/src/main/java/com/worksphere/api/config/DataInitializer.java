@@ -67,9 +67,17 @@ public class DataInitializer implements CommandLineRunner {
         } else {
             List<User> existing = userRepository.findAll();
             for (User u : existing) {
+                boolean changed = false;
                 if (u.getPasswordHash() == null || u.getPasswordHash().isBlank()) {
                     String fallback = DEFAULT_PASSWORDS.getOrDefault(u.getEmail().toLowerCase(), "WorkSphere@999");
                     u.setPasswordHash(userService.hashPassword(fallback));
+                    changed = true;
+                }
+                if (u.getAccountStatus() == null || u.getAccountStatus().isBlank()) {
+                    u.setAccountStatus("APPROVED");
+                    changed = true;
+                }
+                if (changed) {
                     userRepository.save(u);
                 }
             }
